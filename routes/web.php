@@ -159,6 +159,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/guide-clinique/{maladie}', [\App\Http\Controllers\GuideCliniqueController::class, 'show'])->name('guide-clinique.show');
     Route::get('/guide-medicaments', [\App\Http\Controllers\FicheMedicamentController::class, 'index'])->name('referentiel.index');
     Route::get('/guide-medicaments/{fiche}', [\App\Http\Controllers\FicheMedicamentController::class, 'show'])->name('referentiel.show');
+    Route::get('/guide-medicaments/{fiche}/modifier', [\App\Http\Controllers\FicheMedicamentController::class, 'edit'])->name('referentiel.edit');
+    Route::put('/guide-medicaments/{fiche}', [\App\Http\Controllers\FicheMedicamentController::class, 'update'])->name('referentiel.update');
     Route::post('/guide-medicaments/{fiche}/valider', [\App\Http\Controllers\FicheMedicamentController::class, 'valider'])->name('referentiel.valider');
     Route::post('/guide-medicaments/{fiche}/retirer-validation', [\App\Http\Controllers\FicheMedicamentController::class, 'retirerValidation'])->name('referentiel.retirer');
     Route::post('/guide-medicaments/{fiche}/lier', [\App\Http\Controllers\FicheMedicamentController::class, 'lier'])->name('referentiel.lier');

@@ -54,6 +54,52 @@ class FicheMedicamentController extends Controller
         ]);
     }
 
+    /** Correction du contenu d'une fiche par un médecin ou un pharmacien. */
+    public function edit(FicheMedicament $fiche)
+    {
+        abort_unless(Auth::user()->can('referentiel.valider'), 403, 'Seuls un médecin ou un pharmacien peuvent modifier une fiche.');
+
+        return view('application.referentiel.edit', ['fiche' => $fiche]);
+    }
+
+    /**
+     * Le référentiel est commun : la modification s'applique à tous les établissements.
+     * L'empreinte du contenu change, donc les validations existantes tombent et la
+     * fiche redevient « à valider » partout. Le journal d'audit garde l'avant / après.
+     */
+    public function update(Request $request, FicheMedicament $fiche)
+    {
+        abort_unless(Auth::user()->can('referentiel.valider'), 403, 'Seuls un médecin ou un pharmacien peuvent modifier une fiche.');
+
+        $regles = [
+            'nom'           => 'required|string|max:255',
+            'voie'          => 'required|in:' . implode(',', array_keys(FicheMedicament::VOIES)),
+            'categorie'     => 'nullable|string|max:150',
+            'mention'       => 'nullable|string|max:255',
+            'avertissement' => 'nullable|string|max:5000',
+            'deconseille'   => 'boolean',
+        ];
+        foreach (array_keys(FicheMedicament::RUBRIQUES) as $colonne) {
+            $regles[$colonne] = 'nullable|string|max:' . ($colonne === 'posologie' ? 60000 : 20000);
+        }
+        $donnees = $request->validate($regles);
+        $donnees['deconseille'] = $request->boolean('deconseille');
+
+        $doublon = FicheMedicament::where('source', $fiche->source)->where('nom', $donnees['nom'])->where('voie', $donnees['voie'])->whereKeyNot($fiche->id)->exists();
+        if ($doublon) {
+            return back()->withInput()->withErrors(['nom' => 'Une autre fiche de la même source porte déjà ce nom pour cette voie.']);
+        }
+
+        $empreinteAvant = $fiche->empreinte();
+        $fiche->fill($donnees)->save();
+
+        $message = $fiche->empreinte() !== $empreinteAvant
+            ? 'Fiche modifiée. Son contenu ayant changé, elle est de nouveau « à valider » dans chaque établissement.'
+            : 'Fiche enregistrée.';
+
+        return redirect()->route('referentiel.show', $fiche)->with('success', $message);
+    }
+
     /** Relecture par le médecin ou le pharmacien de l'établissement. */
     public function valider(Request $request, FicheMedicament $fiche)
     {

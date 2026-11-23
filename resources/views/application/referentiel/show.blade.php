@@ -24,6 +24,9 @@
                 </div>
             </div>
             <div class="text-end small text-muted">
+                @can('referentiel.valider')
+                    <a href="{{ route('referentiel.edit', $fiche) }}" class="btn btn-sm btn-alt-primary mb-2"><i class="fa fa-pen me-1"></i>Modifier la fiche</a><br>
+                @endcan
                 {{ $fiche->source }}<br>page {{ $fiche->page }}@if($fiche->mise_a_jour_source) · fiche mise à jour : {{ $fiche->mise_a_jour_source }}@endif
             </div>
         </div>
