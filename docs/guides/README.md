@@ -15,6 +15,7 @@ Un guide par poste de travail. Imprimez celui de chaque agent et gardez-le près
 | [08 — Gestion du stock](08-gestion-stock.md) | Gestionnaire de stock | `gestionnaire_stock` |
 | [09 — Administration](09-administration.md) | Responsable, administrateur | `admin` |
 | [10 — Installation](10-installation.md) | Technicien qui installe le serveur | — |
+| [11 — Références médicales](11-references-medicales.md) | Soignants : guides des médicaments et clinique, fiches de synthèse | `medecin`, `pharmacien`… |
 
 ## À savoir avant de lire
 
