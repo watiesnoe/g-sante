@@ -97,6 +97,8 @@ class UserSeeder extends Seeder
                 $userData
             );
             
+            $user->forceFill(['compte_demo' => true])->save(); // masqué de la liste des utilisateurs
+
             // Assign role if it exists (requires Spatie Permission)
             try {
                 $user->assignRole($roleName);

@@ -1,0 +1,42 @@
+#!/bin/sh
+# Ouvre G-SANTÉ dans sa propre fenêtre (mode application du navigateur).
+# L'adresse du serveur de l'établissement est dans /etc/gsante/adresse ;
+# pour la changer sur un poste : sudo dpkg-reconfigure gsante-poste
+ADRESSE="$(cat /etc/gsante/adresse 2>/dev/null || echo http://localhost:8090)"
+
+message() {
+    if command -v zenity >/dev/null 2>&1; then
+        zenity --warning --title="G-SANTÉ" --width=420 --text="$1" 2>/dev/null
+    elif command -v notify-send >/dev/null 2>&1; then
+        notify-send "G-SANTÉ" "$1"
+    else
+        echo "G-SANTÉ : $1" >&2
+    fi
+}
+
+# Le serveur répond-il ? (au démarrage de l'ordinateur, il lui faut quelques secondes)
+if command -v curl >/dev/null 2>&1; then
+    essai=0
+    until curl -s -o /dev/null --max-time 3 "$ADRESSE/up"; do
+        essai=$((essai + 1))
+        if [ "$essai" -ge 10 ]; then
+            message "Le serveur G-SANTÉ ($ADRESSE) ne répond pas.
+
+Vérifiez que l'ordinateur serveur est allumé et branché au réseau de l'établissement."
+            exit 1
+        fi
+        sleep 2
+    done
+fi
+
+for navigateur in chromium chromium-browser google-chrome google-chrome-stable microsoft-edge microsoft-edge-stable brave-browser; do
+    if command -v "$navigateur" >/dev/null 2>&1; then
+        exec "$navigateur" --app="$ADRESSE" --class=G-SANTE --start-maximized >/dev/null 2>&1
+    fi
+done
+
+if command -v firefox >/dev/null 2>&1; then
+    exec firefox --new-window "$ADRESSE" >/dev/null 2>&1
+fi
+
+exec xdg-open "$ADRESSE"

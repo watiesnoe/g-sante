@@ -1,0 +1,14 @@
+Package: gsante-poste
+Version: @VERSION@
+Architecture: all
+Maintainer: G-SANTÉ <support@g-sante.local>
+Section: misc
+Priority: optional
+Installed-Size: @TAILLE@
+Depends: debconf (>= 0.5) | debconf-2.0, curl, xdg-utils
+Recommends: chromium | google-chrome-stable | microsoft-edge-stable | firefox, zenity
+Conflicts: gsante-serveur
+Description: G-SANTÉ — poste de travail
+ Raccourci G-SANTÉ pour les postes de l'établissement : ouvre l'application
+ dans sa propre fenêtre, servie par l'ordinateur serveur (paquet
+ gsante-serveur) à travers le réseau local, sans Internet.

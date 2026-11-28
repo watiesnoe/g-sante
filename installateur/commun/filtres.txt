@@ -1,0 +1,60 @@
+# Fichiers livrés aux clients : règles de filtre rsync (la première règle qui
+# correspond l'emporte ; « + » garde, « - » écarte ; chemins depuis la racine du projet).
+
+# Outils et dépendances de développement (vendor/ est réinstallé sans les paquets de dev)
+- /.git*
+- /.editorconfig
+- /.env*
+- /node_modules/
+- /vendor/
+- /tests/
+- /phpunit.xml
+- /installateur/
+- /scripts/
+- /.claude/
+- /CLAUDE.md
+- /README.md
+
+# Racine : scripts, extractions et fichiers de travail
++ /composer.json
++ /composer.lock
++ /artisan
+- /*.py
+- /*.php
+- /*.xlsx
+- /*.pdf
+- /*.png
+- /*.txt
+- /*.json
+
+# public/ : uniquement le point d'entrée et les ressources de l'interface.
+# Les scripts de maintenance (drop_tables.php, delete_config.php…) seraient
+# exécutables par n'importe quel poste du réseau.
++ /public/index.php
+- /public/*.php
+- /public/*.pdf
+- /public/*.xlsx
+- /public/*.csv
+- /public/*.html
+- /public/ChatGPT*
+- /public/resultats/
+- /public/storage
+- /public/hot
+- /public/admin/_scss/
+- /public/admin/_js/
+
+# Documentation : seul le guide utilisateur PDF est livré
++ /docs/
++ /docs/guides/
++ /docs/guides/pdf/
++ /docs/guides/pdf/G-SANTE-guide-utilisateur.pdf
+- /docs/**
+
+# Données locales du poste de développement
+- /storage/app/**
+- /storage/framework/cache/**
+- /storage/framework/sessions/**
+- /storage/framework/views/**
+- /storage/logs/**
+- /storage/pail/
+- /bootstrap/cache/*.php

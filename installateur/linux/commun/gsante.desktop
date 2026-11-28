@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=G-SANTÉ
+GenericName=Gestion de l'établissement de santé
+Comment=Accueil, consultations, caisse, pharmacie, laboratoire et stock
+Exec=gsante
+Icon=gsante
+Terminal=false
+Categories=Office;MedicalSoftware;
+StartupWMClass=G-SANTE
+Keywords=santé;clinique;patient;caisse;pharmacie;

@@ -99,7 +99,7 @@ class EtablissementsDemoSeeder extends Seeder
             'statut'             => 'actif',
             'service_medical_id' => $serviceId,
         ]);
-        $user->forceFill(['uuid' => $user->uuid ?? (string) Str::uuid(), 'doit_changer_mot_de_passe' => false])->save();
+        $user->forceFill(['uuid' => $user->uuid ?? (string) Str::uuid(), 'doit_changer_mot_de_passe' => false, 'compte_demo' => true])->save();
         $user->syncRoles([$role]);
         $user->etablissements()->syncWithoutDetaching([$etablissement->id]);
 

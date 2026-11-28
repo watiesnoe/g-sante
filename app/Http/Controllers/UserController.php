@@ -26,8 +26,11 @@ class UserController extends Controller
 
         // Si la requête est AJAX (pour DataTables)
         if ($request->ajax()) {
+            // Seulement le personnel de l'établissement courant (SEC-04), sans les comptes de démonstration
             $users = User::select(['id', 'uuid', 'name', 'prenom', 'nom', 'email', 'telephone', 'photo', 'statut', 'created_at'])
+                ->deLEtablissement()
                 ->whereDoesntHave('roles', fn($q) => $q->where('name', 'super_admin'))
+                ->where('compte_demo', false)
                 ->with('roles:id,name,libelle')
                 ->latest()
                 ->get();
@@ -59,6 +62,10 @@ class UserController extends Controller
                     $status = '<button type="button" class="btn btn-sm '.$statusClass.' toggle-status" data-id="'.$user->uuid.'" title="Changer statut"><i class="fa '.$statusIcon.'"></i></button>';
                     $delete = '<button type="button" class="btn btn-sm btn-outline-danger delete-user" data-id="'.$user->uuid.'" title="Supprimer"><i class="fa fa-trash"></i></button>';
                     
+                    if ($this->refusDesactivation($user)) {
+                        $status = $delete = ''; // son propre compte ou celui du propriétaire
+                    }
+
                     return '<div class="d-flex align-items-center justify-content-center gap-1">' . $edit . $status . $delete . '</div>';
                 })
 
@@ -67,9 +74,9 @@ class UserController extends Controller
         }
 
         $stats = [
-            'total'    => \App\Models\Etablissement::tableUtilisateurs()->count(),
-            'actifs'   => \App\Models\Etablissement::tableUtilisateurs()->where('statut', 'actif')->count(),
-            'inactifs' => \App\Models\Etablissement::tableUtilisateurs()->where('statut', 'inactif')->count(),
+            'total'    => \App\Models\Etablissement::tableUtilisateurs()->where('compte_demo', false)->count(),
+            'actifs'   => \App\Models\Etablissement::tableUtilisateurs()->where('compte_demo', false)->where('statut', 'actif')->count(),
+            'inactifs' => \App\Models\Etablissement::tableUtilisateurs()->where('compte_demo', false)->where('statut', 'inactif')->count(),
         ];
 
         $roles = \Spatie\Permission\Models\Role::all();
@@ -111,7 +118,7 @@ class UserController extends Controller
         $this->authorize('create', User::class);
 
         $services = ServiceMedical::orderBy('nom')->get();
-        $roles = \Spatie\Permission\Models\Role::all();
+        $roles = $this->rolesAttribuables();
         $etablissements = Auth::user()->etablissementsAccessibles();
         $etablissementsUtilisateur = [\App\Models\Etablissement::courantId()];
 
@@ -140,9 +147,9 @@ class UserController extends Controller
             'etablissements.*' => 'integer|exists:etablissements,id',
         ]);
 
-        // 🔒 Seul un super_admin peut créer un compte super_admin
-        if ($validated['role'] === 'super_admin' && !Auth::user()->hasRole('super_admin')) {
-            abort(403, 'Seul un super administrateur peut attribuer ce rôle.');
+        // 🔒 Seul le super-admin crée un super-admin ou un propriétaire
+        if (!$this->rolesAttribuables()->contains('name', $validated['role'])) {
+            return back()->withInput()->withErrors(['role' => 'Vous ne pouvez pas attribuer ce rôle.']);
         }
 
         // Limite d'utilisateurs de la formule d'abonnement
@@ -186,6 +193,7 @@ class UserController extends Controller
     public function show(User $user)
     {
         $this->authorize('view', $user);
+        $this->exigerMemeEtablissement($user);
 
         return view('users.show', compact('user'));
     }
@@ -196,7 +204,7 @@ class UserController extends Controller
         $this->exigerMemeEtablissement($user);
 
         $services = ServiceMedical::orderBy('nom')->get();
-        $roles = \Spatie\Permission\Models\Role::all();
+        $roles = $this->rolesAttribuables($user->roles->first()?->name);
 
         $statuts = [
             'actif' => 'Actif',
@@ -213,7 +221,9 @@ class UserController extends Controller
         $etablissements = Auth::user()->etablissementsAccessibles();
         $etablissementsUtilisateur = $user->etablissements()->pluck('etablissements.id')->all();
 
-        return view('users.edit', compact('user', 'services', 'roles', 'statuts', 'permissions', 'userRole', 'userPermissions', 'etablissements', 'etablissementsUtilisateur'));
+        $statutVerrouille = $this->refusDesactivation($user);
+
+        return view('users.edit', compact('user', 'services', 'roles', 'statuts', 'permissions', 'userRole', 'userPermissions', 'etablissements', 'etablissementsUtilisateur', 'statutVerrouille'));
     }
 
     public function update(Request $request, User $user)
@@ -235,8 +245,9 @@ class UserController extends Controller
         ]);
 
         // 🔒 Seul un super_admin peut promouvoir un compte au rôle super_admin
-        if ($validated['role'] === 'super_admin' && !Auth::user()->hasRole('super_admin')) {
-            abort(403, 'Seul un super administrateur peut attribuer ce rôle.');
+        // 🔒 Seul le super-admin attribue le rôle super-admin ou propriétaire (le rôle actuel peut être conservé)
+        if (!$this->rolesAttribuables($user->roles->first()?->name)->contains('name', $validated['role'])) {
+            return back()->withInput()->withErrors(['role' => 'Vous ne pouvez pas attribuer ce rôle.']);
         }
 
         // 🔒 Rôle, statut, droits et affectations ne changent que par un administrateur,
@@ -248,9 +259,13 @@ class UserController extends Controller
             $validated['role'] = $user->roles->first()?->name ?? $validated['role'];
             $validated['statut'] = $user->statut;
         }
+        if ($validated['statut'] !== 'actif' && $validated['statut'] !== $user->statut && ($refus = $this->refusDesactivation($user))) {
+            return back()->withInput()->withErrors(['statut' => $refus]);
+        }
 
         // 🔒 Mise à jour explicite (jamais $request->except(), qui laisserait passer
         // n'importe quel champ fillable du modèle, comme "password", sans validation)
+        $user->forceFill(['compte_demo' => false]); // compte géré par l'établissement : toujours visible
         $user->update([
             'prenom' => $validated['prenom'],
             'nom' => $validated['nom'],
@@ -294,12 +309,17 @@ class UserController extends Controller
     {
         // 🔒 Vérifiée avant le try/catch pour ne pas être avalée en erreur 500 générique
         $this->authorize('update', $user);
+        $this->exigerMemeEtablissement($user);
 
         try {
             // ✅ Validation du statut reçu
             $request->validate([
                 'statut' => 'required|in:actif,inactif,suspendu'
             ]);
+
+            if ($request->statut !== 'actif' && ($refus = $this->refusDesactivation($user))) {
+                return response()->json(['success' => false, 'message' => $refus], 403);
+            }
 
             // ✅ Mise à jour dans la base
             // Réactiver un compte : dans la limite d'utilisateurs de la formule
@@ -309,6 +329,8 @@ class UserController extends Controller
             }
 
             $user->update(['statut' => $request->statut]);
+            // Compte géré par l'établissement : il reste dans la liste pour pouvoir être réactivé
+            $user->forceFill(['compte_demo' => false])->save();
 
             // ✅ Journalisation (utile pour déboguer)
             Log::info('✅ Statut utilisateur mis à jour', [
@@ -338,14 +360,14 @@ class UserController extends Controller
     public function destroy(User $user)
     {
         $this->authorize('delete', $user);
+        $this->exigerMemeEtablissement($user);
 
-        // Empêcher la suppression de son propre compte
-        if ($user->id === Auth::id()) {
+        // Ni son propre compte, ni celui d'un propriétaire (sauf super-admin)
+        if ($refus = $this->refusDesactivation($user)) {
             if (request()->ajax()) {
-                return response()->json(['message' => 'Vous ne pouvez pas supprimer votre propre compte.'], 403);
+                return response()->json(['message' => $refus], 403);
             }
-            return redirect()->back()
-                ->with('error', 'Vous ne pouvez pas supprimer votre propre compte.');
+            return redirect()->back()->with('error', $refus);
         }
 
         // Supprimer la photo si elle existe
@@ -462,6 +484,40 @@ class UserController extends Controller
 
         return $demandees->intersect(Auth::user()->getAllPermissions()->pluck('name'))
             ->diff(User::PERMISSIONS_PLATEFORME)->values()->all();
+    }
+
+    /** Rôles réservés à la plateforme : seul le super-admin peut les attribuer. */
+    private const ROLES_RESERVES = ['super_admin', 'admin'];
+
+    /**
+     * Rôles que l'utilisateur connecté peut attribuer. Le propriétaire d'un
+     * établissement est créé par le super-admin (Plateforme → Nouvel espace) :
+     * ni lui ni son personnel ne peuvent créer un autre propriétaire ou un super-admin.
+     * $roleActuel reste proposé pour ne pas casser la modification d'un compte existant.
+     */
+    private function rolesAttribuables(?string $roleActuel = null)
+    {
+        return \Spatie\Permission\Models\Role::query()
+            ->when(!Auth::user()->estSuperAdmin(), fn($q) => $q->where(fn($w) => $w->whereNotIn('name', self::ROLES_RESERVES)
+                ->when($roleActuel, fn($w) => $w->orWhere('name', $roleActuel))))
+            ->orderBy('id')->get();
+    }
+
+    /**
+     * Comptes qu'on ne peut ni désactiver ni supprimer : le sien, et celui d'un
+     * propriétaire (rôle « admin »), sauf pour le super-admin de la plateforme.
+     * Renvoie le motif du refus, ou null si l'action est permise.
+     */
+    private function refusDesactivation(User $user): ?string
+    {
+        if ($user->id === Auth::id()) {
+            return 'Vous ne pouvez pas désactiver ni supprimer votre propre compte.';
+        }
+        if ($user->hasRole('admin') && !Auth::user()->estSuperAdmin()) {
+            return 'Le compte du propriétaire de l\'établissement ne peut être désactivé ou supprimé que par l\'administrateur de la plateforme.';
+        }
+
+        return null;
     }
 
     /** Un administrateur ne gère que les comptes de son établissement (SEC-04). */

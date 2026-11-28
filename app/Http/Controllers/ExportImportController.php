@@ -73,7 +73,10 @@ class ExportImportController extends Controller
         if (! $isTemplate) {
             $records = $module === 'maladies'
                 ? $modelClass::with(['symptomes', 'protocole'])->get()
-                : $modelClass::all();
+                : ($module === 'users'
+                    // Seulement le personnel de l'établissement courant, jamais les comptes de la plateforme (SEC-04)
+                    ? $modelClass::deLEtablissement()->whereDoesntHave('roles', fn($q) => $q->where('name', 'super_admin'))->get()
+                    : $modelClass::all());
             foreach ($records as $record) {
                 $row = [];
                 foreach ($exportColumns as $col) {
@@ -166,7 +169,10 @@ class ExportImportController extends Controller
         if (! $isTemplate) {
             $records = $module === 'maladies'
                 ? $modelClass::with(['symptomes', 'protocole'])->get()
-                : $modelClass::all();
+                : ($module === 'users'
+                    // Seulement le personnel de l'établissement courant, jamais les comptes de la plateforme (SEC-04)
+                    ? $modelClass::deLEtablissement()->whereDoesntHave('roles', fn($q) => $q->where('name', 'super_admin'))->get()
+                    : $modelClass::all());
             $dataRows = [];
             foreach ($records as $record) {
                 $row = [];

@@ -1,0 +1,13 @@
+#!/bin/sh
+# G-SANTÉ serveur : à la désinstallation, le site web est retiré.
+# La base de données (gsante), /etc/gsante (clé de chiffrement) et /var/lib/gsante
+# (documents, sauvegardes) sont CONSERVÉS, même avec « apt purge » : ce sont des
+# données de santé. Pour les supprimer, voir installateur/README.md.
+set -e
+
+if [ "$1" = "remove" ]; then
+    a2dissite -q gsante >/dev/null 2>&1 || true
+    systemctl reload apache2 >/dev/null 2>&1 || true
+fi
+
+exit 0

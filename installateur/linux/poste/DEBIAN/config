@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+. /usr/share/debconf/confmodule
+
+# Adresse déjà connue (mise à jour) : proposée par défaut
+if [ -f /etc/gsante/adresse ]; then
+    db_set gsante-poste/adresse "$(cat /etc/gsante/adresse)"
+fi
+
+db_input high gsante-poste/adresse || true
+db_go || true
+
+exit 0

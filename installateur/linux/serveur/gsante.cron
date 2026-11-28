@@ -1,0 +1,2 @@
+# G-SANTÉ : tâches planifiées (sauvegarde nocturne, rappels SMS, synchronisation, abonnements)
+* * * * * www-data cd /opt/gsante && php artisan schedule:run >> /dev/null 2>&1

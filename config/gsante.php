@@ -14,6 +14,13 @@ return [
     | l'espace patient, à l'adresse /patient, sans serveur en ligne séparé. Chaque
     | établissement l'active avec le module « Espace patient en ligne ».
     */
+    /*
+    | Version installable : l'assistant de premier lancement (/installation) n'est
+    | ouvert que depuis le serveur lui-même. true : depuis n'importe quel poste du
+    | réseau (serveur sans écran), le temps de terminer l'installation.
+    */
+    'installation_distante' => (bool) env('GSANTE_INSTALLATION_DISTANTE', false),
+
     'espace_patient' => (bool) env('GSANTE_ESPACE_PATIENT', false),
 
     // Nom de l'espace patient : écran d'accueil du téléphone, titre des pages, SMS

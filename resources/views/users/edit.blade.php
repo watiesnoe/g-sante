@@ -69,13 +69,23 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Statut <span class="text-danger">*</span></label>
-                                    <select name="statut" class="form-select" required>
-                                        @foreach ($statuts as $key => $label)
-                                            <option value="{{ $key }}"
-                                                {{ old('statut', $user->statut) === $key ? 'selected' : '' }}>
-                                                {{ $label }}</option>
-                                        @endforeach
-                                    </select>
+                                    @if ($statutVerrouille)
+                                        {{-- Champ désactivé : la valeur actuelle est renvoyée telle quelle --}}
+                                        <input type="hidden" name="statut" value="{{ $user->statut }}">
+                                        <select class="form-select" disabled>
+                                            <option>{{ $statuts[$user->statut] ?? $user->statut }}</option>
+                                        </select>
+                                        <div class="form-text"><i class="fa fa-lock me-1"></i>{{ $statutVerrouille }}</div>
+                                    @else
+                                        <select name="statut" class="form-select @error('statut') is-invalid @enderror" required>
+                                            @foreach ($statuts as $key => $label)
+                                                <option value="{{ $key }}"
+                                                    {{ old('statut', $user->statut) === $key ? 'selected' : '' }}>
+                                                    {{ $label }}</option>
+                                            @endforeach
+                                        </select>
+                                        @error('statut')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    @endif
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Photo de profil</label>

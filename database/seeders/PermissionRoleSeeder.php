@@ -429,7 +429,8 @@ class PermissionRoleSeeder extends Seeder
         // 3. UTILISATEURS DE TEST
         // ============================================================
 
-        if (Schema::hasTable('users')) {
+        // Jamais en production : mots de passe connus, remis à « password » à chaque passage
+        if (Schema::hasTable('users') && !app()->environment('production')) {
 
             $testUsers = [
                 [
@@ -516,6 +517,7 @@ class PermissionRoleSeeder extends Seeder
                         'statut'    => 'actif',
                     ]
                 );
+                $user->forceFill(['compte_demo' => true])->save(); // masqué de la liste des utilisateurs
                 $user->syncRoles([$data['role']]);
                 // Sans établissement affecté, la connexion est refusée (sauf super-admin)
                 if ($etablissementId = \App\Models\Etablissement::query()->orderBy('id')->value('id')) {

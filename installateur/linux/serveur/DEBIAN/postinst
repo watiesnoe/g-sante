@@ -1,0 +1,72 @@
+#!/bin/sh
+# G-SANTÉ serveur : configuration à l'installation et à chaque mise à jour.
+# Rejouable : rien n'est écrasé (mot de passe de la base, clé de chiffrement, données).
+set -e
+
+[ "$1" = "configure" ] || exit 0
+
+APP=/opt/gsante
+CONF=/etc/gsante
+DONNEES=/var/lib/gsante
+PORT_WEB=8090
+
+# --- Dossiers de données (conservés lors des mises à jour et de la désinstallation)
+mkdir -p "$CONF" "$DONNEES/cache"
+for d in app/public app/private framework/cache/data framework/sessions framework/views logs; do
+    mkdir -p "$DONNEES/storage/$d"
+done
+chown -R www-data:www-data "$DONNEES"
+chmod 750 "$DONNEES"
+
+# --- Base de données et fichier de configuration (première installation seulement)
+if [ ! -f "$CONF/gsante.env" ]; then
+    MDP="$(openssl rand -hex 24)"
+    systemctl enable --now mariadb >/dev/null 2>&1 || true
+    mysql --protocol=socket -uroot <<SQL
+CREATE DATABASE IF NOT EXISTS gsante CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'gsante'@'localhost' IDENTIFIED BY '$MDP';
+ALTER USER 'gsante'@'localhost' IDENTIFIED BY '$MDP';
+GRANT ALL PRIVILEGES ON gsante.* TO 'gsante'@'localhost';
+FLUSH PRIVILEGES;
+SQL
+    sed -e "s#@PORT_WEB@#$PORT_WEB#g" \
+        -e "s#@PORT_BD@#3306#g" \
+        -e "s#@MOT_DE_PASSE_BD@#$MDP#g" \
+        -e "s#@DOSSIER_MYSQLDUMP@#/usr/bin#g" \
+        "$APP/.env.modele" > "$CONF/gsante.env"
+    echo "http://localhost:$PORT_WEB" > "$CONF/adresse"
+fi
+chown root:www-data "$CONF/gsante.env"
+chmod 660 "$CONF/gsante.env"
+[ -f "$CONF/adresse" ] || echo "http://localhost:$PORT_WEB" > "$CONF/adresse"
+
+# --- Serveur web
+sed "s#@PORT_WEB@#$PORT_WEB#g" "$APP/installateur/gsante-apache.conf" > /etc/apache2/sites-available/gsante.conf
+a2enmod -q rewrite php8.3 >/dev/null 2>&1 || a2enmod -q rewrite >/dev/null
+a2ensite -q gsante >/dev/null
+
+# --- Migrations, rôles, référentiel, caches (sauvegarde automatique avant migration)
+cd "$APP"
+runuser -u www-data -- php artisan gsante:preparer --no-interaction
+
+systemctl enable apache2 mariadb cron >/dev/null 2>&1 || true
+systemctl reload-or-restart apache2
+
+# --- Pare-feu : ouvert aux autres postes du réseau local seulement si ufw est actif
+if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q "Status: active"; then
+    ufw allow proto tcp from 10.0.0.0/8 to any port "$PORT_WEB" comment 'G-SANTE' >/dev/null
+    ufw allow proto tcp from 172.16.0.0/12 to any port "$PORT_WEB" comment 'G-SANTE' >/dev/null
+    ufw allow proto tcp from 192.168.0.0/16 to any port "$PORT_WEB" comment 'G-SANTE' >/dev/null
+fi
+
+update-desktop-database -q 2>/dev/null || true
+gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
+
+IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
+echo ""
+echo "G-SANTÉ est installé."
+echo "  - Sur ce serveur : menu des applications > G-SANTÉ (ou http://localhost:$PORT_WEB)"
+[ -n "$IP" ] && echo "  - Autres postes  : paquet gsante-poste, adresse http://$IP:$PORT_WEB"
+echo ""
+
+exit 0
