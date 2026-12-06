@@ -78,9 +78,6 @@ class HospitalisationController extends Controller
                     if ($user->can('hospitalisations.pdf')) {
                         $html .= '<a href="' . route('hospitalisations.pdf', $row->uuid) . '" target="_blank" class="btn btn-sm btn-outline-warning" title="Imprimer"><i class="fa fa-print"></i></a>';
                     }
-                    if ($user->can('hospitalisations.edit')) {
-                        $html .= '<a href="' . route('hospitalisations.edit', $row->uuid) . '" class="btn btn-sm btn-outline-info" title="Modifier"><i class="fa fa-pencil-alt"></i></a>';
-                    }
                     if ($user->can('hospitalisations.paiement')) {
                         $html .= '<button type="button" class="btn btn-sm btn-outline-success btn-paiement" data-id="' . $row->uuid . '" data-date="' . $row->date_entree . '" data-montant="' . ($row->prix_jour ?? 0) . '" title="Paiement"><i class="fa fa-credit-card"></i></button>';
                     }
@@ -167,9 +164,6 @@ class HospitalisationController extends Controller
                     }
                     if ($user->can('hospitalisations.pdf')) {
                         $html .= '<a href="' . route('hospitalisations.pdf', $row->uuid) . '" target="_blank" class="btn btn-sm btn-outline-warning" title="Imprimer"><i class="fa fa-print"></i></a>';
-                    }
-                    if ($user->can('hospitalisations.edit')) {
-                        $html .= '<a href="' . route('hospitalisations.edit', $row->uuid) . '" class="btn btn-sm btn-outline-info" title="Modifier"><i class="fa fa-pencil-alt"></i></a>';
                     }
                     if ($user->can('transferts.create')) {
                         $html .= '<button type="button" class="btn btn-sm btn-outline-success" onclick="openTransfertModal(' . ($row->patient_id ?? "''") . ', ' . ($row->consultation_id ?? "''") . ', ' . $row->id . ')" title="Transférer"><i class="fa fa-exchange-alt"></i></button>';
@@ -385,7 +379,7 @@ class HospitalisationController extends Controller
      */
     public function generatePDF(Hospitalisation $hospitalisation)
     {
-        abort_unless(Auth::user()->can('hospitalisations.view'), 403, 'Accès non autorisé : vous n\'avez pas la permission de voir les hospitalisations.');
+        abort_unless(Auth::user()->can('hospitalisations.pdf') || Auth::user()->can('hospitalisations.view'), 403, 'Accès non autorisé : vous n\'avez pas la permission d\'imprimer cette hospitalisation.');
 
         $hospitalisation->load([
             'consultation.patient',
