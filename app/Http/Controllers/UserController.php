@@ -386,7 +386,7 @@ class UserController extends Controller
             DB::transaction(fn() => $user->delete());
         } catch (\Illuminate\Database\QueryException $e) {
             $refus = 'Ce compte a une activité enregistrée (consultations, tickets, caisse…) : désactivez-le au lieu de le supprimer.';
-            if (request()->ajax()) {
+            if (request()->ajax() || request()->expectsJson()) {
                 return response()->json(['message' => $refus], 422);
             }
             return redirect()->back()->with('error', $refus);
