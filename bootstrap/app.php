@@ -26,6 +26,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Compte déjà connecté qui ouvre la page de connexion : même page d'arrivée qu'après connexion
         $middleware->redirectUsersTo(fn() => \App\Http\Controllers\Auth\AuthenticatedSessionController::accueil(auth()->user()));
 
+        // En-têtes de sécurité HTTP sur toutes les réponses, espace patient compris (audit sécurité)
+        $middleware->append(\App\Http\Middleware\EntetesSecurite::class);
+
         // Requêtes signées des serveurs locaux : pas de session, donc pas de jeton CSRF
         $middleware->validateCsrfTokens(except: ['api/synchro/*']);
 

@@ -42,7 +42,8 @@ function Remplir([string]$Modele, [hashtable]$Valeurs) {
     return $texte
 }
 
-function Secret { -join ((1..24) | ForEach-Object { '{0:x2}' -f (Get-Random -Minimum 0 -Maximum 256) }) }
+# Générateur cryptographique (Get-Random n'est pas fait pour les mots de passe)
+function Secret { $o = New-Object byte[] 24; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($o); -join ($o | ForEach-Object { '{0:x2}' -f $_ }) }
 
 # Fichier lisible par les administrateurs et SYSTEM seulement
 function Proteger([string]$Chemin) {
@@ -122,7 +123,7 @@ FLUSH PRIVILEGES;
         if ($LASTEXITCODE -ne 0) { throw 'Création de la base gsante impossible.' }
 
         Ecrire $Env (Remplir (Join-Path $App '.env.modele') @{
-            PORT_WEB = $PortWeb; PORT_BD = $PortBD; MOT_DE_PASSE_BD = $Mdp; DOSSIER_MYSQLDUMP = (Slash $MariaBin)
+            PORT_WEB = $PortWeb; PORT_BD = $PortBD; MOT_DE_PASSE_BD = $Mdp; MOT_DE_PASSE_SAUVEGARDE = (Secret); DOSSIER_MYSQLDUMP = (Slash $MariaBin)
         })
         Proteger $Env
     }

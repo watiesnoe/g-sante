@@ -113,7 +113,7 @@ class ExportImportController extends Controller
             // UTF-8 BOM for Excel compatibility
             fwrite($handle, "\xEF\xBB\xBF");
             foreach ($rows as $row) {
-                fputcsv($handle, $row, ';');
+                fputcsv($handle, \App\Support\Tableur::ligne($row), ';');
             }
             fclose($handle);
         };
@@ -196,7 +196,7 @@ class ExportImportController extends Controller
                 }
                 $dataRows[] = $row;
             }
-            $sheet->fromArray($dataRows, null, 'A2');
+            $sheet->fromArray(\App\Support\Tableur::lignes($dataRows), null, 'A2');
         }
 
         $filename = Str::slug($label) . ($isTemplate ? '_modele' : '_export') . '_' . now()->format('Ymd_His') . '.xlsx';

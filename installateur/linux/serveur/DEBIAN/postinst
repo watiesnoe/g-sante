@@ -32,6 +32,7 @@ SQL
     sed -e "s#@PORT_WEB@#$PORT_WEB#g" \
         -e "s#@PORT_BD@#3306#g" \
         -e "s#@MOT_DE_PASSE_BD@#$MDP#g" \
+        -e "s#@MOT_DE_PASSE_SAUVEGARDE@#$(openssl rand -hex 24)#g" \
         -e "s#@DOSSIER_MYSQLDUMP@#/usr/bin#g" \
         "$APP/.env.modele" > "$CONF/gsante.env"
     echo "http://localhost:$PORT_WEB" > "$CONF/adresse"

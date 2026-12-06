@@ -93,7 +93,7 @@ class InfectiologieController extends Controller
             $p->protocole->posologie_principale ?? '',
             $p->consultations_count,
         ])->all();
-        $sheet->fromArray($rows, null, 'A2');
+        $sheet->fromArray(\App\Support\Tableur::lignes($rows), null, 'A2');
 
         $sheet->getStyle('A1:G1')->applyFromArray([
             'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],

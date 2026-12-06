@@ -50,7 +50,7 @@ class RapportController extends Controller
         $classeur = new Spreadsheet();
         $feuille = $classeur->getActiveSheet()->setTitle('Rapport');
         $feuille->setCellValue('A1', Etablissement::courant()->nom . ' — rapport du ' . $du->format('d/m/Y') . ' au ' . $au->format('d/m/Y'));
-        $feuille->fromArray($lignes, null, 'A3');
+        $feuille->fromArray(\App\Support\Tableur::lignes($lignes), null, 'A3');
         foreach (['A', 'B', 'C'] as $col) {
             $feuille->getColumnDimension($col)->setAutoSize(true);
         }

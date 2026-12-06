@@ -101,14 +101,14 @@ class UrgenceController extends Controller
         return response()->streamDownload(function () use ($passages) {
             $f = fopen('php://output', 'w');
             fwrite($f, "\xEF\xBB\xBF");
-            fputcsv($f, ['N° passage', 'Patient', 'N° dossier', 'Arrivée', 'Prise en charge', 'Sortie', 'Délai (min)', 'Priorité', 'Motif', 'Décision', 'Orientation'], ';');
+            fputcsv($f, \App\Support\Tableur::ligne(['N° passage', 'Patient', 'N° dossier', 'Arrivée', 'Prise en charge', 'Sortie', 'Délai (min)', 'Priorité', 'Motif', 'Décision', 'Orientation']), ';');
             foreach ($passages as $p) {
-                fputcsv($f, [
+                fputcsv($f, \App\Support\Tableur::ligne([
                     $p->numero, trim(($p->patient->nom ?? '') . ' ' . ($p->patient->prenom ?? '')), $p->patient->numero_dossier ?? '',
                     $p->arrive_at?->format('d/m/Y H:i'), $p->pris_en_charge_at?->format('H:i'), $p->termine_at?->format('d/m/Y H:i'),
                     $p->pris_en_charge_at ? $p->arrive_at->diffInMinutes($p->pris_en_charge_at) : '', $p->priorite ? 'P' . $p->priorite : '',
                     $p->motif, Passage::DECISIONS[$p->decision] ?? '', $p->orientation,
-                ], ';');
+                ]), ';');
             }
             fclose($f);
         }, $nom, ['Content-Type' => 'text/csv; charset=UTF-8']);

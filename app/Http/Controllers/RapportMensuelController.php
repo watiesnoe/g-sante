@@ -120,12 +120,12 @@ class RapportMensuelController extends Controller
         return response()->streamDownload(function () use ($valeurs, $rapport) {
             $f = fopen('php://output', 'w');
             fwrite($f, "\xEF\xBB\xBF");
-            fputcsv($f, ['Indicateur', 'Code', 'Valeur'], ';');
+            fputcsv($f, \App\Support\Tableur::ligne(['Indicateur', 'Code', 'Valeur']), ';');
             foreach (RapportMensuelService::INDICATEURS as $cle => $libelle) {
-                fputcsv($f, [$libelle, $cle, $valeurs[$cle] ?? 0], ';');
+                fputcsv($f, \App\Support\Tableur::ligne([$libelle, $cle, $valeurs[$cle] ?? 0]), ';');
             }
             foreach ($rapport->donnees['diagnostics'] ?? [] as $d) {
-                fputcsv($f, ['Diagnostic ' . $d['code'] . ' — ' . $d['libelle'], 'diagnostic.' . $d['code'], $d['total']], ';');
+                fputcsv($f, \App\Support\Tableur::ligne(['Diagnostic ' . $d['code'] . ' — ' . $d['libelle'], 'diagnostic.' . $d['code'], $d['total']]), ';');
             }
             fclose($f);
         }, $nom . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

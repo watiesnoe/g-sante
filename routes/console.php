@@ -8,6 +8,41 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
+// Audit sécurité du 06/12/2026 : vérification de la configuration d'un serveur
+Artisan::command('securite:verifier', function () {
+    $alertes = [];
+    if (app()->isProduction() && config('app.debug')) {
+        $alertes[] = 'APP_DEBUG=true en production : les erreurs détaillées sont visibles par les utilisateurs.';
+    }
+    if (blank(config('backup.backup.password'))) {
+        $alertes[] = 'BACKUP_ARCHIVE_PASSWORD est vide : les sauvegardes (base complète et .env) ne sont pas chiffrées.';
+    }
+    if (config('backup.backup.destination.disks') === ['local']) {
+        $alertes[] = 'Les sauvegardes restent sur le disque du serveur : ajoutez un disque externe (BACKUP_DISKS=local,sauvegarde_externe).';
+    }
+    if (!config('session.encrypt')) {
+        $alertes[] = 'SESSION_ENCRYPT=false : les sessions sont stockées en clair.';
+    }
+    if (config('gsante.mode') === 'en_ligne' && !config('session.secure')) {
+        $alertes[] = 'Serveur en ligne sans SESSION_SECURE_COOKIE=true : le cookie de session peut passer en clair.';
+    }
+    $scripts = collect(glob(public_path('*.php')))->map(fn($f) => basename($f))->reject(fn($f) => $f === 'index.php');
+    if ($scripts->isNotEmpty()) {
+        $alertes[] = 'Scripts PHP accessibles dans public/ : ' . $scripts->implode(', ') . '.';
+    }
+
+    if (!$alertes) {
+        $this->info('Configuration de sécurité : aucune alerte.');
+
+        return 0;
+    }
+    foreach ($alertes as $alerte) {
+        $this->warn('• ' . $alerte);
+    }
+
+    return 1;
+})->purpose('Vérifie les réglages de sécurité du serveur (debug, sauvegardes, sessions, public/)');
+
 // ENF-05 : sauvegarde nocturne (RPO 24 h) et purge des anciennes sauvegardes.
 // Nécessite la tâche cron : * * * * * cd /chemin/g-sante && php artisan schedule:run >> /dev/null 2>&1
 Schedule::command('backup:clean')->dailyAt('01:00');
