@@ -370,12 +370,22 @@ class UserController extends Controller
             return redirect()->back()->with('error', $refus);
         }
 
-        // Supprimer la photo si elle existe
+        // 🔒 Un compte qui a une activité (consultations, tickets, caisse…) ne se supprime pas :
+        // la base le refuse (clés étrangères RESTRICT) et il doit être désactivé à la place.
+        try {
+            DB::transaction(fn() => $user->delete());
+        } catch (\Illuminate\Database\QueryException $e) {
+            $refus = 'Ce compte a une activité enregistrée (consultations, tickets, caisse…) : désactivez-le au lieu de le supprimer.';
+            if (request()->ajax()) {
+                return response()->json(['message' => $refus], 422);
+            }
+            return redirect()->back()->with('error', $refus);
+        }
+
+        // Supprimer la photo une fois le compte effectivement supprimé
         if ($user->photo) {
             Storage::disk('public')->delete($user->photo);
         }
-
-        $user->delete();
 
         if (request()->ajax()) {
             return response()->json(['message' => 'Utilisateur supprimé avec succès.']);

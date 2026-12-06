@@ -34,15 +34,7 @@
                     </div>
                 </div>
 
-                <!-- Suppression du compte (Optionnel/Masqué si non nécessaire) -->
-                <div class="block block-rounded shadow-sm border-danger animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
-                    <div class="block-header block-header-default bg-danger">
-                        <h3 class="block-title"><i class="fa fa-exclamation-triangle me-2"></i>Zone de Danger</h3>
-                    </div>
-                    <div class="block-content block-content-full">
-                        @include('profile.partials.delete-user-form')
-                    </div>
-                </div>
+                {{-- 🔒 Pas d'auto-suppression de compte : un compte du personnel se désactive par un administrateur --}}
 
             </div>
         </div>

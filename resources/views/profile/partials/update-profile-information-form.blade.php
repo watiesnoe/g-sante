@@ -47,6 +47,15 @@
             @endif
         </div>
 
+        {{-- 🔒 Changer d'adresse e-mail exige le mot de passe actuel --}}
+        <div class="mb-4">
+            <label for="profil_current_password" class="form-label fw-bold small text-muted">{{ __('Mot de passe actuel (obligatoire pour changer d\'adresse email)') }}</label>
+            <input id="profil_current_password" name="current_password" type="password" class="form-control" autocomplete="current-password">
+            @if($errors->has('current_password'))
+                <div class="text-danger small mt-1">{{ $errors->first('current_password') }}</div>
+            @endif
+        </div>
+
         <div class="d-flex align-items-center gap-3">
             <button type="submit" class="btn btn-primary px-4">
                 <i class="fa fa-save me-2"></i>{{ __('Enregistrer') }}

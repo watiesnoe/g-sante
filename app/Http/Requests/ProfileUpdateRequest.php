@@ -25,6 +25,12 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+            // 🔒 Une session volée ne doit pas suffire pour détourner le compte par « mot de passe oublié »
+            'current_password' => [
+                Rule::requiredIf(fn() => mb_strtolower((string) $this->input('email')) !== mb_strtolower((string) $this->user()->email)),
+                'nullable',
+                'current_password',
+            ],
         ];
     }
 }

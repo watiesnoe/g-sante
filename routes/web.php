@@ -203,7 +203,6 @@ Route::middleware('auth')->group(function () {
     Route::put('/parametre/etablissement', [\App\Http\Controllers\EtablissementController::class, 'update'])->name('etablissement.update');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::resource('/services', ServiceMedicalController::class);
     Route::resource('prestations', PrestationController::class);
     Route::resource('lits', LitController::class);

@@ -20,6 +20,7 @@ test('profile information can be updated', function () {
         ->patch('/profile', [
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'current_password' => 'password',
         ]);
 
     $response
@@ -50,36 +51,28 @@ test('email verification status is unchanged when the email address is unchanged
     $this->assertNotNull($user->refresh()->email_verified_at);
 });
 
-test('user can delete their account', function () {
-    $user = User::factory()->create();
+test('changer d\'adresse e-mail exige le mot de passe actuel (audit sécurité)', function () {
+    $user = User::factory()->create(['email' => 'ancien@example.com']);
 
-    $response = $this
-        ->actingAs($user)
-        ->delete('/profile', [
-            'password' => 'password',
-        ]);
+    $this->actingAs($user)->from('/profile')->patch('/profile', [
+        'name' => 'Test User',
+        'email' => 'pirate@example.com',
+    ])->assertSessionHasErrors('current_password');
 
-    $response
-        ->assertSessionHasNoErrors()
-        ->assertRedirect('/');
+    $this->actingAs($user)->from('/profile')->patch('/profile', [
+        'name' => 'Test User',
+        'email' => 'pirate@example.com',
+        'current_password' => 'mauvais-mot-de-passe',
+    ])->assertSessionHasErrors('current_password');
 
-    $this->assertGuest();
-    $this->assertNull($user->fresh());
+    expect($user->fresh()->email)->toBe('ancien@example.com');
 });
 
-test('correct password must be provided to delete account', function () {
+test('un compte ne peut plus se supprimer lui-même (audit sécurité)', function () {
     $user = User::factory()->create();
 
-    $response = $this
-        ->actingAs($user)
-        ->from('/profile')
-        ->delete('/profile', [
-            'password' => 'wrong-password',
-        ]);
+    $this->actingAs($user)->delete('/profile', ['password' => 'password'])
+        ->assertStatus(405);
 
-    $response
-        ->assertSessionHasErrorsIn('userDeletion', 'password')
-        ->assertRedirect('/profile');
-
-    $this->assertNotNull($user->fresh());
+    expect($user->fresh())->not->toBeNull();
 });

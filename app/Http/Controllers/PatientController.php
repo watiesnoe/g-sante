@@ -202,7 +202,14 @@ public function update(Request $request, Patient $patient)
     {
         abort_unless(Auth::user()->can('patients.delete'), 403, 'Accès non autorisé : vous n\'avez pas la permission de supprimer un patient.');
 
-        $patient->delete();
+        // 🔒 Un dossier qui contient des actes (consultations, tickets, rendez-vous…) ne se supprime
+        // pas : la base le refuse (clés étrangères RESTRICT). Utiliser la fusion pour un doublon.
+        try {
+            \Illuminate\Support\Facades\DB::transaction(fn() => $patient->delete());
+        } catch (\Illuminate\Database\QueryException $e) {
+            return redirect()->route('patients.show', $patient)
+                ->with('error', 'Ce dossier contient des actes médicaux ou des paiements : il ne peut pas être supprimé. Pour un doublon, utilisez la fusion de dossiers.');
+        }
 
         return redirect()->route('patients.index')
             ->with('success', 'Patient supprimé.');
