@@ -37,3 +37,10 @@ guideline-339-fr*.pdf
 Guide pratique*.pdf
 Diagnostics et th*.pdf
 guideline-339-fr*.pdf
+
+# Sécurité : aucun script PHP autre que index.php dans public/, aucune donnée patient publique
+/public/*.php
+!/public/index.php
+/public/resultats/
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
