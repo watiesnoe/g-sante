@@ -47,6 +47,9 @@ class NewPasswordController extends Controller
                     'remember_token' => Str::random(60),
                 ])->save();
 
+                // 🔒 Toutes les sessions ouvertes de ce compte sont fermées
+                \App\Support\Sessions::fermerLesAutres($user->id);
+
                 event(new PasswordReset($user));
             }
         );

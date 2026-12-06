@@ -44,8 +44,9 @@ class LoginRequest extends FormRequest
         // SEC-02 : compte verrouillé 15 minutes après 5 échecs consécutifs
         $compte = \App\Models\User::where('email', $this->string('email'))->first();
         if ($compte?->verrouille_jusqua && $compte->verrouille_jusqua->isFuture()) {
+            // 🔒 Même message que la limite de tentatives : il ne révèle pas que l'adresse existe
             throw ValidationException::withMessages([
-                'email' => 'Compte verrouillé après plusieurs mots de passe erronés. Réessayez après ' . $compte->verrouille_jusqua->format('H:i') . ' ou contactez l\'administrateur.',
+                'email' => trans('auth.throttle', ['seconds' => max(1, (int) ceil(abs(now()->diffInSeconds($compte->verrouille_jusqua))))]),
             ]);
         }
 

@@ -23,7 +23,11 @@ class PasswordController extends Controller
         $request->user()->forceFill([
             'password' => Hash::make($validated['password']),
             'doit_changer_mot_de_passe' => false,
+            'remember_token' => \Illuminate\Support\Str::random(60),
         ])->save();
+
+        // 🔒 Les autres appareils connectés à ce compte sont déconnectés (session volée inutilisable)
+        \App\Support\Sessions::fermerLesAutres($request->user()->id, $request->session()->getId());
 
         return back()->with('status', 'password-updated');
     }
