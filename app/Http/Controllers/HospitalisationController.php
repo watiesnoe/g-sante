@@ -201,6 +201,8 @@ class HospitalisationController extends Controller
 
     public function getPaiementData(Hospitalisation $hospitalisation)
     {
+        abort_unless(Auth::user()->can('hospitalisations.view') || Auth::user()->can('paiements.create'), 403, 'Accès non autorisé.');
+
         $hospitalisation->load('salle');
 
         return response()->json([
@@ -383,6 +385,8 @@ class HospitalisationController extends Controller
      */
     public function generatePDF(Hospitalisation $hospitalisation)
     {
+        abort_unless(Auth::user()->can('hospitalisations.view'), 403, 'Accès non autorisé : vous n\'avez pas la permission de voir les hospitalisations.');
+
         $hospitalisation->load([
             'consultation.patient',
             'service',

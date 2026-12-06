@@ -19,7 +19,8 @@ class ExportImportController extends Controller
         'assurances'  => ['model' => \App\Models\Assurance::class,       'permission' => 'parametres.assurances','unique_by' => 'nom',    'label' => 'Assurances'],
         'symptomes'   => ['model' => \App\Models\Symptome::class,        'permission' => 'parametres.symptomes', 'unique_by' => 'nom',    'label' => 'Symptômes'],
         'maladies'    => ['model' => \App\Models\Maladie::class,         'permission' => 'parametres.maladies',  'unique_by' => 'nom',    'label' => 'Maladies'],
-        'protocoles'  => ['model' => \App\Models\ProtocoleTraitement::class, 'permission' => 'infectiologie.aide_prescription', 'unique_by' => 'maladie_id', 'label' => 'Protocoles de traitement'],
+        'protocoles'  => ['model' => \App\Models\ProtocoleTraitement::class, 'permission' => 'parametres.maladies', // 🔒 référentiel commun : plus importable par tout médecin
+ 'unique_by' => 'maladie_id', 'label' => 'Protocoles de traitement'],
         'medicaments' => ['model' => \App\Models\Medicament::class,      'permission' => 'stock.medicaments',    'unique_by' => 'nom',    'label' => 'Médicaments'],
         'familles'    => ['model' => \App\Models\Famille::class,         'permission' => 'stock.familles',       'unique_by' => 'nom',    'label' => 'Familles'],
         'diagnostics' => ['model' => \App\Models\Diagnostic::class,      'permission' => 'parametres.maladies',  'unique_by' => 'code',   'label' => 'Nomenclature des diagnostics'],

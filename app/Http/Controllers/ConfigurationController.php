@@ -15,6 +15,8 @@ class ConfigurationController extends Controller
      */
     public function index(Request $request)
     {
+        abort_unless(\Illuminate\Support\Facades\Auth::user()->can('parametres.view'), 403, 'Accès non autorisé : vous n\'avez pas la permission de voir les paramètres.');
+
         if ($request->ajax()) {
             $services = ServiceMedical::orderBy('created_at', 'desc');
 

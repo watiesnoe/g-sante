@@ -89,6 +89,9 @@ class UserController extends Controller
 
     public function getData(Request $request)
     {
+        // 🔒 Annuaire du personnel (e-mails, téléphones) : mêmes droits que la liste des utilisateurs
+        $this->authorize('viewAny', User::class);
+
         // Comptes affectés à l'établissement courant (EF-01.03)
         $users = User::deLEtablissement()->whereDoesntHave('roles', fn($q) => $q->where('name', 'super_admin'))->latest()->get();
 
@@ -175,6 +178,9 @@ class UserController extends Controller
             'photo' => $validated['photo'] ?? null,
             'statut' => 'actif', // valeur par défaut
         ]);
+        // 🔒 Mot de passe choisi par l'administrateur : provisoire, à changer à la première connexion
+        // (sinon l'administrateur connaît le mot de passe et la signature des consultations ne prouve rien)
+        $user->forceFill(['doit_changer_mot_de_passe' => true])->save();
 
         $user->assignRole($validated['role']);
         $user->etablissements()->sync($this->etablissementsAutorises($request));
@@ -261,6 +267,10 @@ class UserController extends Controller
         }
         if ($validated['statut'] !== 'actif' && $validated['statut'] !== $user->statut && ($refus = $this->refusDesactivation($user))) {
             return back()->withInput()->withErrors(['statut' => $refus]);
+        }
+        // 🔒 Changer l'e-mail d'un autre compte permet de le récupérer par « mot de passe oublié »
+        if (mb_strtolower($validated['email']) !== mb_strtolower($user->email) && ($refus = $this->refusChangementEmail($user))) {
+            return back()->withInput()->withErrors(['email' => $refus]);
         }
 
         // 🔒 Mise à jour explicite (jamais $request->except(), qui laisserait passer
@@ -525,6 +535,30 @@ class UserController extends Controller
         }
         if ($user->hasRole('admin') && !Auth::user()->estSuperAdmin()) {
             return 'Le compte du propriétaire de l\'établissement ne peut être désactivé ou supprimé que par l\'administrateur de la plateforme.';
+        }
+
+        return null;
+    }
+
+    /**
+     * L'adresse e-mail d'un compte sert à le récupérer : seul le super-admin peut changer celle
+     * d'un propriétaire (rôle « admin ») ou d'un compte rattaché à un établissement que
+     * l'administrateur connecté ne gère pas. Son propre e-mail se change depuis le profil.
+     */
+    private function refusChangementEmail(User $user): ?string
+    {
+        if (Auth::user()->estSuperAdmin()) {
+            return null;
+        }
+        if ($user->id === Auth::id()) {
+            return 'Changez votre adresse e-mail depuis votre profil (le mot de passe actuel y est demandé).';
+        }
+        if ($user->hasRole('admin')) {
+            return 'L\'adresse e-mail d\'un propriétaire ne peut être changée que par l\'administrateur de la plateforme.';
+        }
+        $geres = Auth::user()->etablissementsAccessibles()->pluck('id');
+        if ($user->etablissements()->whereNotIn('etablissements.id', $geres)->exists()) {
+            return 'Ce compte travaille aussi dans un établissement que vous ne gérez pas : seul l\'administrateur de la plateforme peut changer son adresse e-mail.';
         }
 
         return null;

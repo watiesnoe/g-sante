@@ -41,6 +41,9 @@ class User extends Authenticatable
         'etablissements.gerer', 'roles.view', 'roles.create', 'roles.edit', 'roles.delete', 'roles.assign_permissions', 'parametres.backup',
         // Le journal d'audit couvre toute la plateforme (il n'est pas cloisonné par établissement)
         'audit.view',
+        // Référentiels communs à tous les établissements (tables sans etablissement_id) : un
+        // établissement ne doit pas pouvoir modifier ou supprimer ce que les autres utilisent
+        'parametres.assurances', 'parametres.maladies', 'parametres.symptomes', 'parametres.examens_config', 'stock.familles',
     ];
 
     public function estSuperAdmin(): bool

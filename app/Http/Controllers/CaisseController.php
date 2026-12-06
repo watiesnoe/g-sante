@@ -37,6 +37,7 @@ class CaisseController extends Controller
      */
     public function open()
     {
+        $this->exigerDroitEncaissement();
         $session = CaisseSession::where('user_id', Auth::id())->where('statut', 'ouverte')->first();
         if ($session) {
             return redirect()->route('caisse.my_session')->with('info', 'Vous avez déjà une caisse ouverte.');
@@ -54,6 +55,7 @@ class CaisseController extends Controller
      */
     public function storeOpen(Request $request)
     {
+        $this->exigerDroitEncaissement();
         $multiGuichets = \App\Models\Etablissement::courant()->parametre('caisse.multi_guichets') && \App\Models\Guichet::where('actif', true)->exists();
         $request->validate([
             'solde_initial' => 'required|numeric|min:0',
@@ -87,6 +89,7 @@ class CaisseController extends Controller
      */
     public function close()
     {
+        $this->exigerDroitEncaissement();
         $session = CaisseSession::where('user_id', Auth::id())->where('statut', 'ouverte')->first();
         if (!$session) {
             return redirect()->route('caisse.open')->with('error', 'Vous n\'avez pas de caisse ouverte à clôturer.');
@@ -105,6 +108,7 @@ class CaisseController extends Controller
      */
     public function storeClose(Request $request)
     {
+        $this->exigerDroitEncaissement();
         $request->merge(['solde_reel' => str_replace([' ', "\u{00a0}"], '', (string) $request->solde_reel)]);
         $request->validate([
             'solde_reel'          => 'required|numeric|min:0',
@@ -143,6 +147,7 @@ class CaisseController extends Controller
      */
     public function mySession(Request $request)
     {
+        $this->exigerDroitEncaissement();
        $session = CaisseSession::where('user_id', Auth::id())->where('statut', 'ouverte')->first();
     if (!$session) {
         return redirect()->route('caisse.open')->with('info', 'Veuillez ouvrir votre caisse pour commencer.');
@@ -370,5 +375,20 @@ class CaisseController extends Controller
         }
 
         return view('application.caisse.consolidation', compact('jour', 'sessions', 'totauxModes'));
+    }
+
+    /**
+     * 🔒 Ouvrir, tenir et clôturer une caisse est réservé aux comptes qui encaissent
+     * (audit sécurité : auparavant, tout compte connecté pouvait ouvrir une caisse).
+     */
+    private function exigerDroitEncaissement(): void
+    {
+        $user = Auth::user();
+        abort_unless(
+            $user->can('caisse.view') || $user->can('tickets.create') || $user->can('paiements.create')
+                || $user->can('ordonnances.payer') || $user->can('stock.commandes'),
+            403,
+            'Accès non autorisé : vous n\'avez pas la permission de tenir une caisse.'
+        );
     }
 }

@@ -31,6 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             \App\Http\Middleware\EnsureEtablissement::class,
+            // Module désactivé pour l'établissement : fermé dès l'adresse (audit sécurité)
+            \App\Http\Middleware\ExigerModuleActif::class,
             \App\Http\Middleware\DeconnexionInactivite::class,
             \App\Http\Middleware\EnsureExerciceYear::class,
             \App\Http\Middleware\EnsureUserIsActive::class,

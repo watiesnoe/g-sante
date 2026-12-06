@@ -32,12 +32,16 @@ class DatabaseSeeder extends Seeder
             // 7. Permissions & Rôles (doit être avant les utilisateurs)
             PermissionRoleSeeder::class,
 
-            // 8. Utilisateurs
-            UserSeeder::class,
+            // 8. Utilisateurs de démonstration (mot de passe « password ») : voir plus bas, jamais en production
 
             // 9. Patients de démonstration (optionnel)
             // PatientSeeder : après les établissements de démonstration (voir 10)
         ]);
+
+        // 8. Comptes de démonstration : mots de passe connus, donc jamais en production (audit sécurité)
+        if (!app()->environment('production')) {
+            $this->call(UserSeeder::class);
+        }
 
         // 9b. Guide des médicaments (MSF) s'il est fourni, puis référentiel médical (OMS) relié au guide
         $guide = env('GUIDE_MSF_PDF', base_path('guideline-339-fr (1).pdf'));

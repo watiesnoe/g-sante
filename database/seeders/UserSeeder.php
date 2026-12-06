@@ -11,6 +11,14 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        // 🔒 Comptes de démonstration, dont des super-admins, avec le mot de passe « password » :
+        // refusés en production même si le seeder est appelé directement (--class=UserSeeder)
+        if (app()->environment('production')) {
+            $this->command?->warn('UserSeeder ignoré en production (mots de passe de démonstration).');
+
+            return;
+        }
+
         $serviceIds = DB::table('service_medicals')->pluck('id', 'nom')->toArray();
 
         $users = [

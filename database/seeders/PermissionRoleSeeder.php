@@ -249,14 +249,14 @@ class PermissionRoleSeeder extends Seeder
             'maternity.view',
             'infectiologie.view',
             'stock.view', 'stock.medicaments', 'stock.fournisseurs', 'stock.commandes', 'stock.receptions',
-            'stock.familles', 'stock.unites', 'stock.inventaire',
+            'stock.unites', 'stock.inventaire',
             'paiements.view', 'paiements.create', 'caisse.view',
             'assurances.view', 'assurances.create', 'assurances.edit',
             'fournisseurs.view', 'fournisseurs.create', 'fournisseurs.edit',
             'caisse.annuler', 'caisse.valider_cloture',
             'parametres.view', 'parametres.etablissement', 'parametres.services', 'parametres.prestations', 'parametres.salles',
-            'parametres.lits', 'parametres.examens_config', 'parametres.assurances',
-            'parametres.symptomes', 'parametres.maladies',
+            'parametres.lits',
+            // Assurances, maladies, symptômes, examens et familles : référentiels communs, gérés par la plateforme
             'users.view', 'users.create', 'users.edit', 'users.status',
             // Rôles et permissions : réservés à la plateforme (User::PERMISSIONS_PLATEFORME)
         ]);
@@ -342,7 +342,7 @@ class PermissionRoleSeeder extends Seeder
             'achats.demander', 'stock.servir', 'stock.besoins',
             'dashboard.view',
             'stock.view', 'stock.medicaments', 'stock.fournisseurs',
-            'stock.commandes', 'stock.receptions', 'stock.familles', 'stock.unites', 'stock.inventaire',
+            'stock.commandes', 'stock.receptions', 'stock.unites', 'stock.inventaire',
             'fournisseurs.view', 'fournisseurs.create', 'fournisseurs.edit',
             'assurances.view',
             'ordonnances.view', 'ordonnances.payer', 'ordonnances.view_payees',
@@ -388,7 +388,7 @@ class PermissionRoleSeeder extends Seeder
             'achats.demander', 'stock.servir', 'stock.besoins',
             'dashboard.view',
             'stock.view', 'stock.medicaments', 'stock.fournisseurs',
-            'stock.commandes', 'stock.receptions', 'stock.familles', 'stock.unites', 'stock.inventaire',
+            'stock.commandes', 'stock.receptions', 'stock.unites', 'stock.inventaire',
             'fournisseurs.view', 'fournisseurs.create', 'fournisseurs.edit', 'fournisseurs.delete',
         ]);
         $this->command->info('✅ gestionnaire_stock → permissions configurées');
