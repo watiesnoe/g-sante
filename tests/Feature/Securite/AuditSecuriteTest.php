@@ -133,3 +133,70 @@ it('empêche un administrateur de changer l\'e-mail d\'un autre propriétaire', 
 
     expect($autreProprietaire->fresh()->email)->toBe('proprio@csref.ml');
 });
+
+// ── Lot 3 ──────────────────────────────────────────────────────────────────
+
+it('refuse un identifiant de patient d\'un autre établissement dans un formulaire', function () {
+    $autre = Fabrique::autreEtablissement();
+    $patientAutre = Fabrique::dans($autre, fn() => Fabrique::patient());
+    $agent = Fabrique::utilisateur(['accueil.create', 'accueil.view']);
+
+    $this->actingAs($agent)->postJson(route('passages.store'), ['patient_id' => $patientAutre->id, 'motif' => 'Fièvre'])
+        ->assertStatus(422)->assertJsonValidationErrors('patient_id');
+
+    expect(\App\Models\Passage::sansCloisonnement()->count())->toBe(0);
+});
+
+it('ouvre la première page après connexion dans l\'établissement du compte, pas dans le premier de la table', function () {
+    $patientPremier = Fabrique::patient(); // établissement n° 1
+    $autre = Fabrique::autreEtablissement();
+    $medecinAutre = Fabrique::dans($autre, fn() => Fabrique::utilisateur(['patients.view', 'patients.dossier']));
+    $medecinAutre->etablissements()->sync([$autre->id]);
+
+    // Requête sans établissement en session, comme juste après la connexion
+    Etablissement::oublierCourant();
+    $this->actingAs($medecinAutre)->get(route('patients.show', $patientPremier))->assertNotFound();
+});
+
+it('enregistre la consultation au nom du médecin connecté, même si le formulaire en désigne un autre', function () {
+    $medecin = compteDeTest('medecin@exemple.com');
+    $confrere = User::factory()->create();
+    $confrere->assignRole('medecin');
+    $patient = Fabrique::patient();
+
+    $this->actingAs($medecin)->postJson(route('consultations.store'), [
+        'patient_id' => $patient->id, 'medecin_id' => $confrere->id, 'diagnostic' => 'Paludisme simple',
+    ])->assertOk();
+
+    expect(Consultation::where('patient_id', $patient->id)->sole()->medecin_id)->toBe($medecin->id);
+});
+
+it('refuse des constantes cliniques impossibles', function () {
+    $medecin = compteDeTest('medecin@exemple.com');
+
+    $this->actingAs($medecin)->postJson(route('consultations.store'), [
+        'patient_id' => Fabrique::patient()->id, 'medecin_id' => $medecin->id, 'diagnostic' => 'Fièvre',
+        'temperature' => 375, 'poids' => -4,
+    ])->assertStatus(422)->assertJsonValidationErrors(['temperature', 'poids']);
+});
+
+// ── Lot 4 et connexion ─────────────────────────────────────────────────────
+
+it('envoie les en-têtes de sécurité HTTP', function () {
+    $this->get('/login')
+        ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+        ->assertHeader('X-Content-Type-Options', 'nosniff');
+});
+
+it('neutralise les formules dans les exports CSV et Excel', function () {
+    expect(\App\Support\Tableur::cellule('=HYPERLINK("http://x")'))->toBe('\'=HYPERLINK("http://x")')
+        ->and(\App\Support\Tableur::cellule('+33 6'))->toBe("'+33 6")
+        ->and(\App\Support\Tableur::cellule('-5'))->toBe('-5')
+        ->and(\App\Support\Tableur::cellule('Traoré'))->toBe('Traoré')
+        ->and(\App\Support\Tableur::cellule(12))->toBe(12);
+});
+
+it('répond pareil à « mot de passe oublié », que l\'adresse existe ou non', function () {
+    $this->post('/forgot-password', ['email' => 'inconnu@nulle-part.ml'])
+        ->assertSessionHasNoErrors()->assertSessionHas('status');
+});
