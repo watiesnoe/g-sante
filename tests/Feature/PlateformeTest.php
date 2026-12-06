@@ -91,9 +91,10 @@ it('empêche un propriétaire d\'accorder des droits de plateforme ou des droits
         ->and($ali->can('etablissements.gerer'))->toBeFalse()
         ->and($ali->etablissements->pluck('id')->all())->toBe([$espace->id]);
 
-    // Pas de création de super-admin
+    // Pas de création de super-admin : le formulaire est renvoyé avec une erreur sur le rôle, et aucun compte n'est créé
     $this->post(route('users.store'), ['prenom' => 'X', 'nom' => 'Y', 'email' => 'x@y.ml', 'role' => 'super_admin', 'password' => 'Superadmin2026', 'password_confirmation' => 'Superadmin2026'])
-        ->assertForbidden();
+        ->assertSessionHasErrors('role');
+    expect(User::where('email', 'x@y.ml')->exists())->toBeFalse();
 });
 
 it('empêche un membre du personnel de changer son propre rôle en modifiant son profil', function () {
