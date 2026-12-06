@@ -72,8 +72,8 @@ class PassageController extends Controller
         abort_unless(Auth::user()->can('accueil.create'), 403, 'Accès non autorisé.');
 
         $validated = $request->validate([
-            'patient_id'         => 'required|exists:patients,id',
-            'service_medical_id' => 'nullable|exists:service_medicals,id',
+            'patient_id'         => 'required|existe:patients,id',
+            'service_medical_id' => 'nullable|existe:service_medicals,id',
             'motif'              => 'nullable|string|max:255',
         ]);
 

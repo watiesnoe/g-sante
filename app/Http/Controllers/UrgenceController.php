@@ -53,7 +53,7 @@ class UrgenceController extends Controller
     {
         abort_unless(Auth::user()->can('urgences.gerer'), 403, 'Accès non autorisé.');
         $validated = $request->validate([
-            'patient_id' => 'required|exists:patients,id',
+            'patient_id' => 'required|existe:patients,id',
             'motif'      => 'required|string|max:255',
             'priorite'   => 'nullable|integer|min:1|max:5',
         ]);

@@ -75,7 +75,7 @@ class LitController extends Controller
 
         $request->validate([
             'numero' => 'required|string|unique:lits,numero,NULL,id,etablissement_id,' . \App\Models\Etablissement::courantId(),
-            'salle_id' => 'required|exists:salles,id',
+            'salle_id' => 'required|existe:salles,id',
             'statut' => 'required|in:Libre,Occupé,Maintenance',
         ]);
 
@@ -84,7 +84,7 @@ class LitController extends Controller
             return response()->json(['success' => false, 'message' => $limite], 422);
         }
 
-        $lit = Lit::create($request->all());
+        $lit = Lit::create($request->only(['numero', 'salle_id', 'statut'])); // 🔒 jamais $request->all()
 
         return response()->json([
             'success' => true,
@@ -123,11 +123,11 @@ class LitController extends Controller
 
         $request->validate([
             'numero' => 'required|string|unique:lits,numero,' . $lit->id . ',id,etablissement_id,' . \App\Models\Etablissement::courantId(),
-            'salle_id' => 'required|exists:salles,id',
+            'salle_id' => 'required|existe:salles,id',
             'statut' => 'required|in:Libre,Occupé,Maintenance',
         ]);
 
-        $lit->update($request->all());
+        $lit->update($request->only(['numero', 'salle_id', 'statut'])); // 🔒 jamais $request->all()
 
         return response()->json([
             'success' => true,

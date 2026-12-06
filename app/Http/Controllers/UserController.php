@@ -143,7 +143,7 @@ class UserController extends Controller
             'telephone' => 'nullable|string|max:20',
             'adresse' => 'nullable|string|max:500',
             'role' => 'required|exists:roles,name',
-            'service_medical_id' => 'nullable|required_if:role,medecin|exists:service_medicals,id',
+            'service_medical_id' => 'nullable|required_if:role,medecin|existe:service_medicals,id',
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'etablissements' => 'nullable|array',
@@ -247,7 +247,7 @@ class UserController extends Controller
             'statut' => 'required|in:actif,inactif,suspendu',
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'permissions' => 'nullable|array',
-            'service_medical_id' => 'nullable|required_if:role,medecin|exists:service_medicals,id',
+            'service_medical_id' => 'nullable|required_if:role,medecin|existe:service_medicals,id',
         ]);
 
         // 🔒 Seul un super_admin peut promouvoir un compte au rôle super_admin

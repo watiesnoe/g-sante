@@ -34,9 +34,9 @@ class GratuiteController extends Controller
             'portee_actes'       => 'required|in:aucun,tous,liste',
             'couvre_medicaments' => 'nullable|boolean',
             'prestations'        => 'nullable|array',
-            'prestations.*'      => 'exists:prestations,id',
+            'prestations.*'      => 'existe:prestations,id',
             'medicaments'        => 'nullable|array',
-            'medicaments.*'      => 'exists:medicaments,id',
+            'medicaments.*'      => 'existe:medicaments,id',
             'date_effet'         => 'required|date',
             'date_fin'           => 'nullable|date|after_or_equal:date_effet',
         ]);

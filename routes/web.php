@@ -269,7 +269,7 @@ Route::middleware('auth')->group(function () {
     Route::post('ordonnances/{ordonnance}/annuler-paiement', [OrdonnanceController::class, 'annulerPaiement'])->name('ordonnances.annulerPaiement');
     Route::get('/ordonnance/lespayer', [OrdonnanceController::class, 'lespayer'])->name('ordonnances.lespayer');
 
-    Route::resource('hospitalisations', HospitalisationController::class);
+    Route::resource('hospitalisations', HospitalisationController::class)->except(['edit', 'update']); // méthodes vides : non exposées
     Route::post('/paiements/hospitalisation', [PaiementController::class, 'store'])
         ->name('paiements.hospitalisation')->middleware('caisse.ouverte');
 

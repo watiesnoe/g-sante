@@ -139,8 +139,8 @@ class RendezvousController extends Controller
         // ────────────────────────────────────────────────────────────────
 
         $request->validate([
-            'consultation_id' => 'nullable|exists:consultations,id',
-            'date_heure'      => 'required|date',
+            'consultation_id' => 'nullable|existe:consultations,id',
+            'date_heure'      => 'required|date|after_or_equal:today', // 🔒 pas de rendez-vous dans le passé
             'motif'           => 'nullable|string|max:255',
         ]);
 
@@ -333,9 +333,9 @@ class RendezvousController extends Controller
 
         // 1. AJOUT de 'medecin_id' et 'statut' dans la validation
         $request->validate([
-            'date_heure' => 'required|date',
+            'date_heure' => 'required|date|after_or_equal:today', // 🔒 pas de rendez-vous dans le passé
             'motif'      => 'nullable|string|max:255',
-            'medecin_id' => 'required|exists:users,id', // s'adapte à votre table des médecins/utilisateurs
+            'medecin_id' => 'required|existe:users,id', // s'adapte à votre table des médecins/utilisateurs
             'statut'     => 'required|in:prevu,en_attente,realise,absent,annule',
         ]);
 

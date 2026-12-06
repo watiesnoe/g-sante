@@ -33,8 +33,8 @@ class GardeController extends Controller
         abort_unless(Auth::user()->can('rh.gardes.gerer'), 403, 'Accès non autorisé.');
 
         $validated = $request->validate([
-            'user_id'            => 'required|exists:users,id',
-            'service_medical_id' => 'nullable|exists:service_medicals,id',
+            'user_id'            => 'required|existe:users,id',
+            'service_medical_id' => 'nullable|existe:service_medicals,id',
             'type'               => 'required|in:garde,astreinte,permanence',
             'debut'              => 'required|date',
             'fin'                => 'required|date|after:debut',

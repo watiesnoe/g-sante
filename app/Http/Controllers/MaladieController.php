@@ -53,7 +53,7 @@ class MaladieController extends Controller
             'nom'         => 'required|string|unique:maladies,nom|max:255',
             'description' => 'nullable|string',
             'symptomes'   => 'nullable|array',
-            'symptomes.*' => 'exists:symptomes,id',
+            'symptomes.*' => 'existe:symptomes,id',
         ]);
 
         $maladie = Maladie::create([
@@ -106,7 +106,7 @@ class MaladieController extends Controller
             'nom'         => 'required|string|max:255|unique:maladies,nom,' . $maladie->id,
             'description' => 'nullable|string',
             'symptomes'   => 'nullable|array',
-            'symptomes.*' => 'exists:symptomes,id',
+            'symptomes.*' => 'existe:symptomes,id',
         ]);
 
         $maladie->update([
@@ -146,7 +146,7 @@ class MaladieController extends Controller
 
         $request->validate([
             'ids'   => 'required|array|min:1',
-            'ids.*' => 'integer|exists:maladies,id',
+            'ids.*' => 'integer|existe:maladies,id',
         ]);
 
         $maladies = \App\Models\Maladie::whereIn('id', $request->ids)->get();

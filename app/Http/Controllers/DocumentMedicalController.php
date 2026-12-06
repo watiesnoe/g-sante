@@ -40,9 +40,9 @@ class DocumentMedicalController extends Controller
         abort_unless(Auth::user()->can('consultations.print'), 403, 'Accès non autorisé.');
 
         $validated = $request->validate([
-            'patient_id'         => 'required|exists:patients,id',
-            'consultation_id'    => 'nullable|exists:consultations,id',
-            'modele_document_id' => 'nullable|exists:modeles_documents,id',
+            'patient_id'         => 'required|existe:patients,id',
+            'consultation_id'    => 'nullable|existe:consultations,id',
+            'modele_document_id' => 'nullable|existe:modeles_documents,id',
             'type'               => ['required', Rule::in(array_keys(ModeleDocument::TYPES))],
             'titre'              => 'required|string|max:255',
             'destinataire'       => 'nullable|string|max:255',
@@ -78,7 +78,7 @@ class DocumentMedicalController extends Controller
         abort_unless(Auth::user()->can('parametres.etablissement'), 403, 'Accès non autorisé.');
 
         $validated = $request->validate([
-            'id'      => 'nullable|exists:modeles_documents,id',
+            'id'      => 'nullable|existe:modeles_documents,id',
             'type'    => ['required', Rule::in(array_keys(ModeleDocument::TYPES))],
             'titre'   => 'required|string|max:255',
             'contenu' => 'required|string',

@@ -36,7 +36,7 @@ class TableauLitsController extends Controller
     public function creerUnite(Request $request)
     {
         abort_unless(Auth::user()->can('parametres.lits') || Auth::user()->can('parametres.salles'), 403, 'Accès non autorisé.');
-        $request->validate(['nom' => 'required|string|max:100', 'service_medical_id' => 'required|exists:service_medicals,id']);
+        $request->validate(['nom' => 'required|string|max:100', 'service_medical_id' => 'required|existe:service_medicals,id']);
         \App\Models\UniteSoins::create($request->only('nom', 'service_medical_id'));
 
         return back()->with('success', 'Unité de soins créée.');
@@ -45,7 +45,7 @@ class TableauLitsController extends Controller
     public function affecterUnite(Request $request, Salle $salle)
     {
         abort_unless(Auth::user()->can('parametres.lits') || Auth::user()->can('parametres.salles'), 403, 'Accès non autorisé.');
-        $request->validate(['unite_soins_id' => 'nullable|exists:unites_soins,id']);
+        $request->validate(['unite_soins_id' => 'nullable|existe:unites_soins,id']);
         $salle->update(['unite_soins_id' => $request->unite_soins_id ?: null]);
 
         return back()->with('success', 'Chambre rattachée à l\'unité.');
@@ -69,7 +69,7 @@ class TableauLitsController extends Controller
     public function transferer(Request $request, Hospitalisation $hospitalisation, HospitalisationService $service)
     {
         abort_unless(Auth::user()->can('hospitalisations.edit'), 403, 'Accès non autorisé.');
-        $request->validate(['lit_id' => 'required|exists:lits,id']);
+        $request->validate(['lit_id' => 'required|existe:lits,id']);
 
         try {
             $service->transferer($hospitalisation, Lit::findOrFail($request->lit_id));

@@ -26,6 +26,13 @@ class AppServiceProvider extends ServiceProvider
         // Pagination au style Bootstrap de l'application (le style Tailwind par défaut n'est pas chargé)
         \Illuminate\Pagination\Paginator::useBootstrapFive();
 
+        // Sécurité : « existe:table,colonne » = « exists » limité à l'établissement courant
+        \Illuminate\Support\Facades\Validator::extend(
+            'existe',
+            fn($attribut, $valeur, $parametres) => \App\Validation\ExisteDansEtablissement::valider($attribut, $valeur, $parametres),
+            \App\Validation\ExisteDansEtablissement::message()
+        );
+
         // SEC-02 : mots de passe d'au moins 10 caractères, avec lettres et chiffres
         \Illuminate\Validation\Rules\Password::defaults(fn() => \Illuminate\Validation\Rules\Password::min(10)->letters()->numbers());
 

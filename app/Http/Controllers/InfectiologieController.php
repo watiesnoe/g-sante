@@ -156,10 +156,10 @@ class InfectiologieController extends Controller
         abort_unless(Auth::user()->can('infectiologie.aide_prescription'), 403, 'Accès non autorisé : vous n\'avez pas la permission de gérer les protocoles.');
 
         $request->validate([
-            'maladie_id' => 'required|exists:maladies,id',
+            'maladie_id' => 'required|existe:maladies,id',
             'titre' => 'required|string',
             'medicaments_ids' => 'nullable|array',
-            'medicaments_ids.*' => 'exists:medicaments,id'
+            'medicaments_ids.*' => 'existe:medicaments,id'
         ]);
 
         $protocole = ProtocoleTraitement::updateOrCreate(

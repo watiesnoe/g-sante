@@ -59,10 +59,10 @@ class RequisitionController extends Controller
         abort_unless(Auth::user()->can('stock.requisition'), 403, 'Accès non autorisé.');
 
         $validated = $request->validate([
-            'service_medical_id'     => 'required|exists:service_medicals,id',
+            'service_medical_id'     => 'required|existe:service_medicals,id',
             'motif'                  => 'nullable|string|max:255',
             'lignes'                 => 'required|array|min:1',
-            'lignes.*.medicament_id' => 'required|distinct|exists:medicaments,id',
+            'lignes.*.medicament_id' => 'required|distinct|existe:medicaments,id',
             'lignes.*.quantite'      => 'required|integer|min:1',
         ], ['lignes.*.medicament_id.distinct' => 'Un même produit apparaît deux fois : regroupez les quantités.']);
 
@@ -99,7 +99,7 @@ class RequisitionController extends Controller
         }
 
         $validated = $request->validate([
-            'magasin_id'   => 'required|exists:magasins,id',
+            'magasin_id'   => 'required|existe:magasins,id',
             'quantites'    => 'required|array',
             'quantites.*'  => 'nullable|integer|min:0',
         ]);

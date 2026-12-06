@@ -238,11 +238,11 @@ class HospitalisationController extends Controller
         abort_unless(Auth::user()->can('hospitalisations.create'), 403, 'Accès non autorisé : vous n\'avez pas la permission de créer une hospitalisation.');
 
         $validated = $request->validate([
-            'consultation_id' => 'nullable|required_without:patient_id|exists:consultations,id',
-            'patient_id'      => 'nullable|exists:patients,id',
-            'service_id'      => 'required|exists:service_medicals,id',
-            'salles_id'       => 'nullable|exists:salles,id',
-            'lit_id'          => 'required|exists:lits,id',
+            'consultation_id' => 'nullable|required_without:patient_id|existe:consultations,id',
+            'patient_id'      => 'nullable|existe:patients,id',
+            'service_id'      => 'required|existe:service_medicals,id',
+            'salles_id'       => 'nullable|existe:salles,id',
+            'lit_id'          => 'required|existe:lits,id',
             'date_entree'     => 'required|date',
             'motif'           => 'nullable|string|max:500',
             'observations'    => 'nullable|string',
@@ -281,7 +281,7 @@ class HospitalisationController extends Controller
 
             // 🔹 Validation des données (Ajout de statut_sortie et renommage pour coller aux 'name' du formulaire)
             $validated = $request->validate([
-                'hospitalisation_id' => 'required|exists:hospitalisations,id', // Modifié de uuid à id car le formulaire envoie l'ID numérique
+                'hospitalisation_id' => 'required|existe:hospitalisations,id', // Modifié de uuid à id car le formulaire envoie l'ID numérique
                 'date_sortie'        => 'required|date', // Doit correspondre exactement au name="date_sortie" du HTML
                 'statut_sortie'      => 'required|in:Guérison,Amélioration,Décès,Transfert,Évasion,Contre avis médical', // Ajout de l'enum médical
                 'montant_total'      => 'required|numeric|min:0',

@@ -49,7 +49,7 @@ class DepenseController extends Controller
         $validated = $request->validate([
             'categorie_depense_id' => ['nullable', Rule::exists('categories_depense', 'id')->where('etablissement_id', Etablissement::courantId())],
             'nouvelle_categorie'   => 'nullable|required_without:categorie_depense_id|string|max:100',
-            'service_medical_id'   => 'nullable|exists:service_medicals,id',
+            'service_medical_id'   => 'nullable|existe:service_medicals,id',
             'ligne_budgetaire_id'  => ['nullable', Rule::exists('lignes_budgetaires', 'id')->where('etablissement_id', Etablissement::courantId())],
             'objet'                => 'required|string|max:255',
             'beneficiaire'         => 'nullable|string|max:255',

@@ -58,7 +58,7 @@ class BesoinController extends Controller
         $validated = $request->validate([
             'motif'      => 'nullable|string|max:255',
             'choix'      => 'required|array|min:1',
-            'choix.*'    => 'integer|exists:medicaments,id',
+            'choix.*'    => 'integer|existe:medicaments,id',
             'quantites'  => 'required|array',
             'quantites.*' => 'nullable|integer|min:0',
         ], ['choix.required' => 'Cochez au moins un produit.']);

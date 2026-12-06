@@ -153,7 +153,7 @@ class EmploiDuTempsController extends Controller
         }
 
         $validated = $request->validate([
-            'medecin_id'   => 'required|exists:users,id',
+            'medecin_id'   => 'required|existe:users,id',
             'jour_semaine' => 'required|integer|between:1,7',
             'heure_debut'  => 'required|date_format:H:i',
             'heure_fin'    => 'required|date_format:H:i|after:heure_debut',

@@ -95,10 +95,9 @@
                                         </div>
                                     @endif
                                     <div class="mb-2">
-                                        <label class="form-label" for="ethnie">Ethnie / Origine <span
-                                                class="text-danger">*</span></label>
+                                        <label class="form-label" for="ethnie">Ethnie / Origine <small class="text-muted">(facultatif)</small></label>
                                         <input type="text" class="form-control" id="ethnie" name="ethnie"
-                                            value="{{ old('ethnie', $patient->ethnie ?? '') }}" required>
+                                            value="{{ old('ethnie', $patient->ethnie ?? '') }}">
                                     </div>
                                 </div>
                             </div>

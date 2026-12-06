@@ -48,9 +48,9 @@ class MagasinController extends Controller
     {
         abort_unless(Auth::user()->can('stock.inventaire'), 403, 'Accès non autorisé.');
         $validated = $request->validate([
-            'medicament_id' => 'required|exists:medicaments,id',
-            'de'            => 'required|exists:magasins,id|different:vers',
-            'vers'          => 'required|exists:magasins,id',
+            'medicament_id' => 'required|existe:medicaments,id',
+            'de'            => 'required|existe:magasins,id|different:vers',
+            'vers'          => 'required|existe:magasins,id',
             'quantite'      => 'required|integer|min:1',
             'motif'         => 'nullable|string|max:255',
         ], ['de.different' => 'Choisissez deux magasins différents.']);

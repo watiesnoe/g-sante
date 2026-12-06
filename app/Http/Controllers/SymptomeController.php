@@ -82,7 +82,7 @@ class SymptomeController extends Controller
 
         $request->validate([
             'ids'   => 'required|array|min:1',
-            'ids.*' => 'string|exists:symptomes,uuid',
+            'ids.*' => 'string|existe:symptomes,uuid',
         ]);
 
         $symptomes = Symptome::whereIn('uuid', $request->ids)->get();

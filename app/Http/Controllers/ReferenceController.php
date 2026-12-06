@@ -40,7 +40,7 @@ class ReferenceController extends Controller
         $validated = $request->validate([
             'sens'                  => 'required|in:entrante,sortante',
             'evacuation'            => 'nullable|boolean',
-            'patient_id'            => 'required|exists:patients,id',
+            'patient_id'            => 'required|existe:patients,id',
             'structure_origine'     => 'required_if:sens,entrante|nullable|string|max:255',
             'structure_destination' => 'required_if:sens,sortante|nullable|string|max:255',
             'motif'                 => 'required|string',

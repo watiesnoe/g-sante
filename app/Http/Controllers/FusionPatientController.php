@@ -16,7 +16,7 @@ class FusionPatientController extends Controller
     {
         abort_unless(Auth::user()->can('patients.fusionner'), 403, 'Accès non autorisé.');
 
-        $request->validate(['doublon_id' => 'required|exists:patients,id', 'motif' => 'required|string|max:255']);
+        $request->validate(['doublon_id' => 'required|existe:patients,id', 'motif' => 'required|string|max:255']);
 
         try {
             $service->fusionner($patient, Patient::findOrFail($request->doublon_id), $request->motif);

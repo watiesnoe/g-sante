@@ -39,7 +39,7 @@ class AccouchementController extends Controller
         abort_unless(Auth::user()->can('maternity.accouchement'), 403, 'Accès non autorisé.');
 
         $validated = $request->validate([
-            'patient_id'                 => 'required|exists:patients,id',
+            'patient_id'                 => 'required|existe:patients,id',
             'date_heure'                 => 'required|date|before_or_equal:now',
             'mode'                       => ['required', Rule::in(array_keys(Accouchement::MODES))],
             'terme_sa'                   => 'nullable|integer|min:20|max:45',

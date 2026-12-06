@@ -61,7 +61,7 @@ class PrestationController extends Controller
         abort_unless(Auth::user()->can('parametres.prestations'), 403, 'Accès non autorisé.');
 
         $request->validate([
-            'service_medical_id' => 'required|exists:service_medicals,id',
+            'service_medical_id' => 'required|existe:service_medicals,id',
             'nom' => 'required|string|max:255',
             'description' => 'nullable|string',
             'prix' => 'required|numeric|min:0',
@@ -99,7 +99,7 @@ class PrestationController extends Controller
         abort_unless(Auth::user()->can('parametres.prestations'), 403, 'Accès non autorisé.');
 
         $request->validate([
-            'service_medical_id' => 'required|exists:service_medicals,id',
+            'service_medical_id' => 'required|existe:service_medicals,id',
             'nom' => 'required|string|max:255',
             'description' => 'nullable|string',
             'prix' => 'required|numeric|min:0',

@@ -36,7 +36,7 @@ class MaternityController extends Controller
         abort_unless(Auth::user()->can('maternity.create'), 403, 'Accès non autorisé : vous n\'avez pas la permission de créer un suivi de grossesse.');
 
         $validated = $request->validate([
-            'patient_id' => 'required|exists:patients,id',
+            'patient_id' => 'required|existe:patients,id',
             'ddr'        => 'required|date|before_or_equal:today|after:-10 months',
             'gestite'    => 'nullable|integer|min:1|max:20',
             'parite'     => 'nullable|integer|min:0|lt:gestite',
@@ -87,7 +87,7 @@ class MaternityController extends Controller
         abort_unless(Auth::user()->can('maternity.create'), 403, 'Accès non autorisé : vous n\'avez pas la permission de saisir une CPN.');
 
         $validated = $request->validate([
-            'grossesse_id' => 'required|exists:grossesses,id',
+            'grossesse_id' => 'required|existe:grossesses,id',
             'numero_cpn'   => 'required|integer',
             'date_cpn'     => 'required|date',
             'poids'        => 'nullable|numeric',

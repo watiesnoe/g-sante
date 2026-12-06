@@ -14,7 +14,7 @@ class SuiviTraitementController extends Controller
         abort_unless(Auth::user()->can('consultations.suivi'), 403, 'Accès non autorisé : vous n\'avez pas la permission de créer un suivi.');
 
         $validated = $request->validate([
-            'consultation_id' => 'required|exists:consultations,id',
+            'consultation_id' => 'required|existe:consultations,id',
             'date_suivi'      => 'required|date|before_or_equal:today',
             'evolution'       => 'required|in:Amélioration,Stagnation,Aggravation,Guérison',
             'observations'    => 'nullable|string',

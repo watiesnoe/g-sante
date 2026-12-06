@@ -141,20 +141,20 @@ class TicketController extends Controller
         abort_unless(Auth::user()->can('tickets.create'), 403, 'Accès non autorisé : vous n\'avez pas la permission de créer un ticket.');
 
         $request->validate([
-            'patient_id' => 'required|exists:patients,id',
-            'service_medical_id' => 'required|exists:service_medicals,id',
-            'medecin_id' => 'required|exists:users,id',
+            'patient_id' => 'required|existe:patients,id',
+            'service_medical_id' => 'required|existe:service_medicals,id',
+            'medecin_id' => 'required|existe:users,id',
             'items' => 'required|array|min:1',
-            'items.*.prestation_id' => 'required|exists:prestations,id',
+            'items.*.prestation_id' => 'required|existe:prestations,id',
             'items.*.prix_unitaire' => 'required|numeric',
             'items.*.quantite' => 'required|integer|min:1',
             'items.*.remise' => 'required|numeric|min:0|max:100',
             'items.*.sous_total' => 'required|numeric',
             'items.*.service' => 'nullable|string', // Changé en nullable
             'description' => 'nullable|string',
-            'assurance_id' => 'nullable|exists:assurances,id',
+            'assurance_id' => 'nullable|existe:assurances,id',
             'mode_paiement' => ['nullable', \Illuminate\Validation\Rule::in(\App\Models\Etablissement::courant()->parametre('caisse.modes'))],
-            'passage_id' => 'nullable|exists:passages,id',
+            'passage_id' => 'nullable|existe:passages,id',
             // RG-04 : toute remise est motivée
             'motif_remise' => [\Illuminate\Validation\Rule::requiredIf(fn() => collect($request->items)->contains(fn($i) => (float) ($i['remise'] ?? 0) > 0)), 'nullable', 'string', 'max:255'],
         ], ['motif_remise.required' => 'Une remise a été accordée : indiquez son motif.']);
@@ -314,15 +314,15 @@ class TicketController extends Controller
         }
 
         $request->validate([
-            'service_medical_id' => 'required|exists:service_medicals,id',
-            'medecin_id' => 'required|exists:users,id',
+            'service_medical_id' => 'required|existe:service_medicals,id',
+            'medecin_id' => 'required|existe:users,id',
             'items' => 'required|array|min:1',
-            'items.*.prestation_id' => 'required|exists:prestations,id',
+            'items.*.prestation_id' => 'required|existe:prestations,id',
             'items.*.quantite' => 'required|integer|min:1',
             'items.*.remise' => 'required|numeric|min:0|max:100',
             'items.*.service' => 'required|string',
             'description' => 'nullable|string',
-            'assurance_id' => 'nullable|exists:assurances,id',
+            'assurance_id' => 'nullable|existe:assurances,id',
         ]);
 
         DB::beginTransaction();

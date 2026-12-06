@@ -26,6 +26,54 @@ use Yajra\DataTables\DataTables;
 
 class ConsultationController extends Controller
 {
+    /** Constantes cliniques plausibles (audit sécurité) : nouveau-né à adulte, en unités usuelles. */
+    private const REGLES_CONSTANTES = [
+        'poids'       => 'nullable|numeric|between:0.3,350',   // kg
+        'taille'      => 'nullable|numeric|between:20,250',    // cm
+        'temperature' => 'nullable|numeric|between:30,45',     // °C
+        'imc'         => 'nullable|numeric|between:5,100',
+        'tension'     => 'nullable|string|max:20',                 // ex. 120/80 ou 12/8
+    ];
+
+    /** Rendez-vous de suivi programmés depuis la consultation : dates valides, à partir d'aujourd'hui. */
+    private const REGLES_RENDEZ_VOUS = [
+        'rdv_dates'   => 'nullable|array',
+        'rdv_dates.*' => 'nullable|date_format:Y-m-d|after_or_equal:today',
+        'rdv_heures'  => 'nullable|array',
+        'rdv_heures.*' => 'nullable|date_format:H:i',
+        'date_entree' => 'nullable|date|before_or_equal:now',
+    ];
+
+    /**
+     * 🔒 Auteur de la consultation (audit sécurité). Un médecin consulte en son nom. Un autre compte
+     * peut se désigner lui-même (infirmier en urgence, par exemple) ou désigner un soignant de
+     * l'établissement qui a le droit de consulter, jamais un compte quelconque. À la modification,
+     * l'auteur ne change que par un administrateur.
+     */
+    private function medecinDeLaConsultation(Request $request, ?Consultation $consultation = null): int
+    {
+        $user = Auth::user();
+        $administrateur = $user->hasRole(['admin', 'super_admin']);
+
+        if ($consultation && !$administrateur) {
+            return (int) $consultation->medecin_id;
+        }
+        if (!$consultation && $user->hasRole('medecin') && !$administrateur) {
+            return (int) $user->id;
+        }
+        if ((int) $request->medecin_id === (int) $user->id) {
+            return (int) $user->id;
+        }
+
+        // existe:users a déjà vérifié l'affectation à l'établissement
+        $soignant = \App\Models\User::find($request->medecin_id);
+        if (!$soignant || !$soignant->can('consultations.create')) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['medecin_id' => 'Choisissez un soignant de l\'établissement autorisé à consulter.']);
+        }
+
+        return (int) $soignant->id;
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -267,29 +315,29 @@ class ConsultationController extends Controller
         try {
             // 🔹 Validation minimale
             $request->validate([
-                'patient_id'   => 'required|exists:patients,id',
-                'medecin_id'   => 'required|exists:users,id',
-                'poids'        => 'nullable|numeric',
-                'taille'       => 'nullable|numeric',
-                'temperature'  => 'nullable|numeric',
-                'tension'      => 'nullable|string',
-                'motif'        => 'nullable|string',
-                'antecedents'  => 'nullable|string',
+                'patient_id'   => 'required|existe:patients,id',
+                'medecin_id'   => 'required|existe:users,id',
+                // 🔒 Constantes cliniques bornées : une faute de frappe fausse alertes, doses et statistiques
+                ...self::REGLES_CONSTANTES,
+                'motif'        => 'nullable|string|max:5000',
+                'antecedents'  => 'nullable|string|max:5000',
                 'symptomes'    => 'nullable|array',
-                'maladie_id'   => 'nullable|exists:maladies,id',
-                'imc'          => 'nullable|numeric',
-                'groupe_sanguin' => 'nullable|string',
-                'adresse_patient' => 'nullable|string',
-                'diagnostic'   => 'required|string',
-                'diagnostic_id' => 'nullable|exists:diagnostics,id',
+                'maladie_id'   => 'nullable|existe:maladies,id',
+                'groupe_sanguin' => 'nullable|string|max:5',
+                'adresse_patient' => 'nullable|string|max:500',
+                'diagnostic'   => 'required|string|max:5000',
+                'diagnostic_id' => 'nullable|existe:diagnostics,id',
                 'type_activite' => 'nullable|in:generale,pediatrie,cpn,controle,urgence',
-                'conduite_a_tenir' => 'nullable|string',
-                'ticket_id'    => 'nullable|exists:tickets,id',
-                'grossesse_id' => 'nullable|exists:grossesses,id',
-                'protocole_id' => 'nullable|exists:protocole_traitements,id',
+                'conduite_a_tenir' => 'nullable|string|max:5000',
+                'ticket_id'    => 'nullable|existe:tickets,id',
+                'grossesse_id' => 'nullable|existe:grossesses,id',
+                'protocole_id' => 'nullable|existe:protocole_traitements,id',
                 'quantites'    => 'array',
                 'suggestions'  => 'nullable|array',
+                ...self::REGLES_RENDEZ_VOUS,
             ]);
+            // 🔒 Le médecin de la consultation n'est pas choisi librement (usurpation d'auteur)
+            $request->merge(['medecin_id' => $this->medecinDeLaConsultation($request)]);
 
 
             // 🔹 EF-04.04 : alerte si un médicament prescrit correspond à une allergie connue
@@ -582,12 +630,21 @@ class ConsultationController extends Controller
         try {
             // Validation minimale
             $request->validate([
-                'patient_id'   => 'required|exists:patients,id',
-                'medecin_id'   => 'required|exists:users,id',
-                'diagnostic'   => 'required|string',
-                'ticket_id'    => 'nullable|exists:tickets,id',
+                'patient_id'   => 'required|existe:patients,id',
+                'medecin_id'   => 'required|existe:users,id',
+                'diagnostic'   => 'required|string|max:5000',
+                'motif'        => 'nullable|string|max:5000',
+                'conduite_a_tenir' => 'nullable|string|max:5000',
+                'ticket_id'    => 'nullable|existe:tickets,id',
                 'quantites'    => 'array',
+                ...self::REGLES_CONSTANTES,
+                ...self::REGLES_RENDEZ_VOUS,
             ]);
+            // 🔒 Une consultation ne change ni de patient ni d'auteur par une simple modification
+            if ((int) $request->patient_id !== (int) $consultation->patient_id) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['patient_id' => 'Une consultation ne peut pas être déplacée vers un autre patient.']);
+            }
+            $request->merge(['medecin_id' => $this->medecinDeLaConsultation($request, $consultation)]);
 
             // 🔹 Mise à jour de la consultation
             $consultation->update([

@@ -100,7 +100,7 @@ class SalleController extends Controller
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
             'type' => 'required|string',
-            'service_medical_id' => 'required|exists:service_medicals,id',
+            'service_medical_id' => 'required|existe:service_medicals,id',
             'capacite' => 'required|integer|min:1',
         ]);
 
@@ -134,7 +134,7 @@ class SalleController extends Controller
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
             'type' => 'required|string',
-            'service_medical_id' => 'required|exists:service_medicals,id',
+            'service_medical_id' => 'required|existe:service_medicals,id',
             'capacite' => 'required|integer|min:1',
         ]);
 

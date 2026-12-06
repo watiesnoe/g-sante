@@ -38,10 +38,10 @@ class DemandeAchatController extends Controller
         abort_unless(Auth::user()->can('achats.demander'), 403, 'Accès non autorisé.');
 
         $validated = $request->validate([
-            'service_medical_id'      => 'nullable|exists:service_medicals,id',
+            'service_medical_id'      => 'nullable|existe:service_medicals,id',
             'motif'                   => 'nullable|string|max:255',
             'lignes'                  => 'required|array|min:1',
-            'lignes.*.medicament_id'  => 'required|distinct|exists:medicaments,id',
+            'lignes.*.medicament_id'  => 'required|distinct|existe:medicaments,id',
             'lignes.*.quantite'       => 'required|integer|min:1',
         ]);
 
@@ -67,7 +67,10 @@ class DemandeAchatController extends Controller
         $separation = Etablissement::courant()->parametre('securite.separation_taches');
 
         $erreur = match ($action) {
-            'soumettre' => $demande->statut !== 'brouillon' ? 'Seul un brouillon peut être soumis.' : null,
+            // 🔒 Soumettre : droit de demander, et seulement sa propre demande (sauf approbateur)
+            'soumettre' => !$user->can('achats.demander') ? 'Vous n\'avez pas la permission de soumettre une demande d\'achat.'
+                : ($demande->demandeur_id !== $user->id && !$user->can('achats.approuver') ? 'Seul le demandeur peut soumettre cette demande.'
+                : ($demande->statut !== 'brouillon' ? 'Seul un brouillon peut être soumis.' : null)),
             'approuver', 'rejeter' => !$user->can('achats.approuver') ? 'Vous n\'avez pas la permission d\'approuver.'
                 : ($demande->statut !== 'soumise' ? 'Seule une demande soumise peut être approuvée ou rejetée.'
                 : ($separation && $demande->demandeur_id === $user->id ? 'Séparation des tâches : un autre responsable doit approuver cette demande.' : null)),
@@ -103,7 +106,7 @@ class DemandeAchatController extends Controller
         }
         $request->merge(['fournisseurs' => $choix]);
         $request->validate(
-            ['fournisseurs' => 'required|array', 'fournisseurs.*' => 'required|exists:fournisseurs,id'],
+            ['fournisseurs' => 'required|array', 'fournisseurs.*' => 'required|existe:fournisseurs,id'],
             ['fournisseurs.*.required' => 'Choisissez un fournisseur pour chaque produit.']
         );
 

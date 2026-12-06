@@ -69,13 +69,13 @@ class TransfertController extends Controller
         abort_unless(Auth::user()->can('transferts.create'), 403, 'Accès non autorisé : vous n\'avez pas la permission d\'effectuer un transfert.');
 
         $request->validate([
-            'patient_id'          => 'required|exists:patients,uuid',
+            'patient_id'          => 'required|existe:patients,uuid',
             'type'                => 'required|in:medecin,service,hopital_externe',
             'motif'               => 'required|string',
-            'consultation_id'     => 'nullable|exists:consultations,uuid',
-            'hospitalisation_id'  => 'nullable|exists:hospitalisations,uuid',
-            'dest_medecin_id'     => 'required_if:type,medecin|nullable|exists:users,id',
-            'dest_service_id'     => 'required_if:type,service|nullable|exists:service_medicals,id',
+            'consultation_id'     => 'nullable|existe:consultations,uuid',
+            'hospitalisation_id'  => 'nullable|existe:hospitalisations,uuid',
+            'dest_medecin_id'     => 'required_if:type,medecin|nullable|existe:users,id',
+            'dest_service_id'     => 'required_if:type,service|nullable|existe:service_medicals,id',
             'hopital_destination' => 'required_if:type,hopital_externe|nullable|string',
         ]);
 

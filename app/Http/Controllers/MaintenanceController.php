@@ -28,7 +28,7 @@ class MaintenanceController extends Controller
         abort_unless(Auth::user()->can('maintenance.gerer'), 403, 'Accès non autorisé.');
         $validated = $request->validate([
             'nom' => 'required|string|max:255', 'categorie' => 'nullable|string|max:100', 'numero_serie' => 'nullable|string|max:100',
-            'service_medical_id' => 'nullable|exists:service_medicals,id', 'date_acquisition' => 'nullable|date',
+            'service_medical_id' => 'nullable|existe:service_medicals,id', 'date_acquisition' => 'nullable|date',
             'periodicite_jours' => 'nullable|integer|min:1|max:3650',
         ]);
         $validated['prochaine_maintenance'] = !empty($validated['periodicite_jours']) ? today()->addDays((int) $validated['periodicite_jours']) : null;

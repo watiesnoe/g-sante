@@ -94,12 +94,12 @@ class ReceptionController extends Controller
         abort_unless(Auth::user()->can('stock.receptions'), 403, 'Accès non autorisé.');
 
         $request->validate([
-            'commande_id'                          => 'required|exists:commandes,id',
+            'commande_id'                          => 'required|existe:commandes,id',
             'fournisseur_id'                       => 'required',
             'date_reception'                       => 'required|date',
-            'receptions.*.commande_medicament_id'  => 'required|exists:commande_medicaments,id',
-            'receptions.*.medicament_id'           => 'required|exists:medicaments,id',
-            'receptions.*.unite_id'                => 'nullable|exists:unites,id',
+            'receptions.*.commande_medicament_id'  => 'required|existe:commande_medicaments,id',
+            'receptions.*.medicament_id'           => 'required|existe:medicaments,id',
+            'receptions.*.unite_id'                => 'nullable|existe:unites,id',
             'receptions.*.quantite_recue'          => 'required|numeric|min:0',
             'receptions.*.prix_unitaire'           => 'required|numeric|min:0',
         ]);
@@ -326,9 +326,9 @@ class ReceptionController extends Controller
         $request->validate([
             'date_reception' => 'required|date',
             'reference_reception' => 'required|string',
-            'receptions.*.commande_medicament_id' => 'required|exists:commande_medicaments,id',
-            'receptions.*.medicament_id' => 'required|exists:medicaments,id',
-            'receptions.*.unite_id' => 'nullable|exists:unites,id',
+            'receptions.*.commande_medicament_id' => 'required|existe:commande_medicaments,id',
+            'receptions.*.medicament_id' => 'required|existe:medicaments,id',
+            'receptions.*.unite_id' => 'nullable|existe:unites,id',
             'receptions.*.quantite_recue' => 'required|numeric|min:0',
         ]);
 

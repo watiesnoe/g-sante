@@ -256,6 +256,23 @@ class Etablissement extends Model
         static::deleted(fn () => static::oublierCourant());
     }
 
+    /**
+     * Sécurité (audit du 06/12/2026) : sans établissement choisi en session (première page
+     * après la connexion), un compte connecté travaille dans un établissement qui lui est
+     * affecté, jamais dans le premier de la table. Sinon la liaison de route, qui précède
+     * EnsureEtablissement, pouvait ouvrir un dossier de l'établissement n° 1.
+     */
+    private static function parDefautPourUtilisateur(): ?self
+    {
+        $user = auth()->user();
+        if (!$user) {
+            return null;
+        }
+
+        return $user->etablissements()->where('actif', true)->orderBy('etablissements.id')->first()
+            ?? $user->etablissementsAccessibles()->first();
+    }
+
     public static function oublierCourant(): void
     {
         app()->forgetInstance('etablissement.courant');
@@ -301,7 +318,7 @@ class Etablissement extends Model
         }
 
         $choisi = session()->isStarted() || app()->runningUnitTests() ? session(self::SESSION) : null;
-        $etablissement = ($choisi ? static::query()->find($choisi) : null) ?? static::query()->orderBy('id')->first();
+        $etablissement = ($choisi ? static::query()->find($choisi) : null) ?? static::parDefautPourUtilisateur() ?? static::query()->orderBy('id')->first();
 
         if ($etablissement) {
             app()->instance('etablissement.courant', $etablissement);

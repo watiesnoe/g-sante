@@ -36,15 +36,15 @@ class BlocController extends Controller
     {
         abort_unless(Auth::user()->can('bloc.programmer'), 403, 'Accès non autorisé.');
         $validated = $request->validate([
-            'patient_id'       => 'required|exists:patients,id',
-            'salle_id'         => 'required|exists:salles,id',
-            'prestation_id'    => 'nullable|exists:prestations,id',
+            'patient_id'       => 'required|existe:patients,id',
+            'salle_id'         => 'required|existe:salles,id',
+            'prestation_id'    => 'nullable|existe:prestations,id',
             'libelle'          => 'required|string|max:255',
             'urgence'          => 'required|in:programmee,urgente',
             'debut_prevu'      => 'required|date',
             'duree_prevue_min' => 'required|integer|min:10|max:1440',
-            'chirurgien_id'    => 'required|exists:users,id',
-            'anesthesiste_id'  => 'nullable|exists:users,id|different:chirurgien_id',
+            'chirurgien_id'    => 'required|existe:users,id',
+            'anesthesiste_id'  => 'nullable|existe:users,id|different:chirurgien_id',
             'type_anesthesie'  => 'nullable|string|max:30',
         ]);
 

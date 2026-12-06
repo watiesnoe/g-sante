@@ -32,13 +32,13 @@ class TiersPayantController extends Controller
         abort_unless(Auth::user()->can('tiers_payants.conventions'), 403, 'Accès non autorisé.');
 
         $validated = $request->validate([
-            'assurance_id'        => 'required|exists:assurances,id',
+            'assurance_id'        => 'required|existe:assurances,id',
             'taux'                => 'required|numeric|min:0|max:100',
             'plafond_par_facture' => 'nullable|numeric|min:0',
             'couvre_medicaments'  => 'nullable|boolean',
             'couverture_actes'    => 'required|in:toutes,liste',
             'prestations'         => 'nullable|array',
-            'prestations.*'       => 'exists:prestations,id',
+            'prestations.*'       => 'existe:prestations,id',
             'date_effet'          => 'required|date',
             'date_fin'            => 'nullable|date|after_or_equal:date_effet',
         ]);
@@ -71,7 +71,7 @@ class TiersPayantController extends Controller
         abort_unless(Auth::user()->can('tiers_payants.bordereaux'), 403, 'Accès non autorisé.');
 
         $validated = $request->validate([
-            'assurance_id' => 'required|exists:assurances,id',
+            'assurance_id' => 'required|existe:assurances,id',
             'du'           => 'required|date',
             'au'           => 'required|date|after_or_equal:du',
         ]);

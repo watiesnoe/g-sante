@@ -81,7 +81,7 @@ class ResultatExamenController extends Controller
         abort_unless(Auth::user()->can('examens.results'), 403, 'Accès non autorisé : vous n\'avez pas la permission de saisir des résultats.');
 
         $data=$request->validate([
-            'prescription_examen_id' => 'required|exists:prescriptions_examens,id',
+            'prescription_examen_id' => 'required|existe:prescriptions_examens,id',
             'resultat' => 'nullable|string',
             'valeur' => 'nullable|string|max:50',
             'unite' => 'nullable|string|max:30',
@@ -134,7 +134,7 @@ class ResultatExamenController extends Controller
         abort_if($resultatExamen->prescriptionExamen?->statut === 'valide', 403, 'Résultat validé : il ne peut plus être modifié.');
 
         $request->validate([
-            'prescription_examen_id' => 'required|exists:prescriptions_examens,id',
+            'prescription_examen_id' => 'required|existe:prescriptions_examens,id',
             'resultat' => 'nullable|string',
             'fichier' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240'
         ]);

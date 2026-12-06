@@ -58,7 +58,7 @@ class ExamenController extends Controller
 
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
-            'service_medical_id' => 'required|exists:service_medicals,id',
+            'service_medical_id' => 'required|existe:service_medicals,id',
             'description' => 'nullable|string',
             'prix' => 'nullable|numeric'
         ]);
@@ -86,7 +86,7 @@ class ExamenController extends Controller
 
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
-            'service_medical_id' => 'required|exists:service_medicals,id',
+            'service_medical_id' => 'required|existe:service_medicals,id',
             'description' => 'nullable|string',
             'prix' => 'nullable|numeric'
         ]);

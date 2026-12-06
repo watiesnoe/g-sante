@@ -111,11 +111,11 @@ class OrdonnanceController extends Controller
         abort_unless(Auth::user()->can('ordonnances.create'), 403, 'Accès non autorisé : vous n\'avez pas la permission de créer une ordonnance.');
 
         $request->validate([
-            'consultation_id' => 'nullable|exists:consultations,id',
-            'patient_id'      => 'required_without:consultation_id|exists:patients,id',
-            'grossesse_id'    => 'nullable|exists:grossesses,id',
+            'consultation_id' => 'nullable|existe:consultations,id',
+            'patient_id'      => 'required_without:consultation_id|existe:patients,id',
+            'grossesse_id'    => 'nullable|existe:grossesses,id',
             'medicaments'     => 'required|array',
-            'medicaments.*'   => 'required|exists:medicaments,id',
+            'medicaments.*'   => 'required|existe:medicaments,id',
             'posologies'      => 'required|array',
             'posologies.*'    => 'nullable|string|max:255',
             'duree_jours'     => 'nullable|array',
@@ -231,7 +231,7 @@ class OrdonnanceController extends Controller
             $validator = \Illuminate\Support\Facades\Validator::make(
                 ['medicament_id' => $medId, 'quantite' => $qteDemandee],
                 [
-                    'medicament_id' => 'required|integer|exists:medicaments,id',
+                    'medicament_id' => 'required|integer|existe:medicaments,id',
                     'quantite' => 'required|integer|min:1',
                 ]
             );

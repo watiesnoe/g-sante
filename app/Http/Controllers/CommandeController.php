@@ -229,15 +229,15 @@ class CommandeController extends Controller
         $request->validate([
             'reference' => 'required|string',
             'date_commande' => 'required|date',
-            'fournisseur_id' => 'required|exists:fournisseurs,id',
+            'fournisseur_id' => 'required|existe:fournisseurs,id',
             'medicament_id' => 'required|array|min:1',
-            'medicament_id.*' => 'integer|exists:medicaments,id',
+            'medicament_id.*' => 'integer|existe:medicaments,id',
             'quantite' => 'required|array|min:1',
             'quantite.*' => 'integer|min:1',
             'prix_unitaire' => 'required|array|min:1',
             'prix_unitaire.*' => 'numeric|min:0',
             'unite_id' => 'nullable|array',
-            'unite_id.*' => 'nullable|integer|exists:unites,id',
+            'unite_id.*' => 'nullable|integer|existe:unites,id',
         ]);
         
 
@@ -377,15 +377,15 @@ class CommandeController extends Controller
         $request->validate([
             'reference' => 'required|string',
             'date_commande' => 'required|date',
-            'fournisseur_id' => 'required|exists:fournisseurs,id',
+            'fournisseur_id' => 'required|existe:fournisseurs,id',
             'medicament_id' => 'required|array|min:1',
-            'medicament_id.*' => 'integer|exists:medicaments,id',
+            'medicament_id.*' => 'integer|existe:medicaments,id',
             'quantite' => 'required|array|min:1',
             'quantite.*' => 'integer|min:1',
             'prix_unitaire' => 'required|array|min:1',
             'prix_unitaire.*' => 'numeric|min:0',
             'unite_id' => 'nullable|array',
-            'unite_id.*' => 'nullable|integer|exists:unites,id',
+            'unite_id.*' => 'nullable|integer|existe:unites,id',
         ]);
 
         $medicaments = $request->medicament_id;

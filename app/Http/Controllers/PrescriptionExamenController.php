@@ -111,7 +111,7 @@ class PrescriptionExamenController extends Controller
         abort_unless(Auth::user()->can('examens.create'), 403, 'Accès non autorisé : vous n\'avez pas la permission de prescrire un examen.');
 
         $validated = $request->validate([
-            'consultation_id' => 'required|exists:consultations,id',
+            'consultation_id' => 'required|existe:consultations,id',
             'examen' => 'required|string|max:255',
             'notes' => 'nullable|string',
         ]);

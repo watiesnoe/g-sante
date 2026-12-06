@@ -46,7 +46,7 @@ class PaiementController extends Controller
     abort_unless(Auth::user()->can('paiements.create'), 403, 'Accès non autorisé.');
 
     $request->validate([
-        'hospitalisation_id' => 'required|exists:hospitalisations,uuid',
+        'hospitalisation_id' => 'required|existe:hospitalisations,uuid',
         'date_sortie'        => 'required|date|after_or_equal:today',
         'montant_total'      => 'required|numeric|min:0',
         'montant_recu'       => 'required|numeric|min:0',

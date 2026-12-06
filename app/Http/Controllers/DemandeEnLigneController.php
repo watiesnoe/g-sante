@@ -54,7 +54,7 @@ class DemandeEnLigneController extends Controller
     {
         abort_unless(Auth::user()->can('rendezvous.en_ligne'), 403, 'Accès non autorisé.');
         $validated = $request->validate([
-            'patient_id' => 'nullable|exists:patients,id',
+            'patient_id' => 'nullable|existe:patients,id',
             'genre'      => 'nullable|required_without:patient_id|in:M,F',
             'age'        => 'nullable|required_without:patient_id|integer|min:0|max:130',
         ], [

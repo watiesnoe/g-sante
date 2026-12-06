@@ -119,7 +119,7 @@ class PaiementCommandeController extends Controller
         abort_unless(Auth::user()->can('stock.commandes'), 403, 'Accès non autorisé.');
 
         $request->validate([
-            'commande_id' => 'required|exists:commandes,id',
+            'commande_id' => 'required|existe:commandes,id',
             'montant' => 'required|numeric|min:0.01',
             'mode' => 'required|string|in:espèce,virement,chèque,carte,autre',
             'date_paiement' => 'required|date',
