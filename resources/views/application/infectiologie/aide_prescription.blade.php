@@ -110,9 +110,10 @@ $(document).ready(function() {
                 // Filtrage local pour la démo
                 let results = response.filter(m => m.nom.toLowerCase().includes(query.toLowerCase()));
                 
+                const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
                 results.forEach(m => {
                     html += `<a href="javascript:void(0)" class="list-group-item list-group-item-action show-protocol text-dark pe-auto py-3 border-start-0 border-end-0" data-id="${m.id}">
-                        <i class="fas fa-file-medical me-2 text-primary"></i> ${m.nom}
+                        <i class="fas fa-file-medical me-2 text-primary"></i> ${esc(m.nom)}
                     </a>`;
                 });
 

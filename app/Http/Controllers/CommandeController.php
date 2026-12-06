@@ -31,7 +31,7 @@ class CommandeController extends Controller
 
                 // Référence
                 ->addColumn('reference', function ($row) {
-                    return '<strong>'.$row->reference.'</strong>';
+                    return '<strong>'.e($row->reference).'</strong>';
                 })
 
                 // Fournisseur

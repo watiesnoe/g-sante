@@ -33,7 +33,7 @@ class ReceptionController extends Controller
             return DataTables::of($data)
 
                 ->addColumn('reference', function($row){
-                    return '<span class="badge bg-info">'.($row->reference_reception ?? 'N/A').'</span>';
+                    return '<span class="badge bg-info">'.e($row->reference_reception ?? 'N/A').'</span>';
                 })
 
                 ->addColumn('commande', function($row){
@@ -64,7 +64,7 @@ class ReceptionController extends Controller
                     if ($user->can('stock.receptions')) {
                         $view   = '<a href="'.route('receptions.show', $row).'" class="btn btn-sm btn-outline-primary" title="Voir les détails"><i class="fa fa-eye"></i></a>';
                         $pdf    = '<a href="'.route('receptions.pdf', $row).'" target="_blank" class="btn btn-sm btn-outline-danger" title="Imprimer PDF"><i class="fa fa-file-pdf"></i></a>';
-                        $delete = $row->statut === 'annulee' ? '' : '<button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDelete('.$row->id.', \''.$row->reference_reception.'\')" title="Annuler la réception"><i class="fa fa-ban"></i></button>';
+                        $delete = $row->statut === 'annulee' ? '' : '<button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDelete('.$row->id.', '.e(json_encode((string) $row->reference_reception)).')" title="Annuler la réception"><i class="fa fa-ban"></i></button>';
                         
                         $actions = '<div class="d-flex align-items-center justify-content-center gap-1">' . $view . $pdf . $delete . '</div>';
                         $actions .= '<form id="delete-form-'.$row->id.'" method="POST" action="'.route('receptions.destroy', $row).'" style="display:none;">'.csrf_field().method_field('DELETE').'<input type="hidden" name="motif"></form>';

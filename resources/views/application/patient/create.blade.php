@@ -238,8 +238,10 @@
 
                         // EF-02.02 : doublon probable, on demande confirmation avant de créer
                         if (xhr.status === 409 && xhr.responseJSON?.doublons) {
+                            // 🔒 Données saisies par d'autres utilisateurs : échappées avant insertion en HTML (XSS)
+                            const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
                             let liste = xhr.responseJSON.doublons.map(p =>
-                                `<li><b>${p.nom} ${p.prenom}</b> — ${p.numero_dossier ?? ''} — ${p.age ?? '?'} ans — ${p.telephone ?? ''}</li>`).join('');
+                                `<li><b>${esc(p.nom)} ${esc(p.prenom)}</b> — ${esc(p.numero_dossier)} — ${esc(p.age ?? '?')} ans — ${esc(p.telephone)}</li>`).join('');
                             Swal.fire({
                                 icon: 'warning',
                                 title: 'Dossier peut-être existant',

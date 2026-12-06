@@ -118,7 +118,7 @@ class ConsultationController extends Controller
                     return $row->patient ? $row->patient->age . ' ans' : '-';
                 })
                 ->addColumn('medecin', function ($row) {
-                    return $row->medecin_id && $row->medecin ? $row->medecin->name : '<span class="badge bg-secondary">Tout médecin</span>';
+                    return $row->medecin_id && $row->medecin ? e($row->medecin->name) : '<span class="badge bg-secondary">Tout médecin</span>';
                 })
                 ->addColumn('motif', function ($row) {
                     return $row->items->pluck('libelle')->filter()->implode(', ') ?: $row->description;

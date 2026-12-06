@@ -42,7 +42,7 @@ class UserController extends Controller
                     return '<img src="' . $photo . '" class="rounded-circle" width="40" height="40" style="object-fit:cover;">';
                 })
                 ->addColumn('utilisateur', function ($user) {
-                    return "<strong>{$user->prenom} {$user->nom}</strong><br><small>{$user->email}</small>";
+                    return '<strong>' . e($user->prenom . ' ' . $user->nom) . '</strong><br><small>' . e($user->email) . '</small>';
                 })
                 ->addColumn('contact', fn($user) => $user->telephone ?? '-')
                 ->addColumn('role', function ($user) {
@@ -98,7 +98,7 @@ class UserController extends Controller
                 return '<img src="' . $photo . '" width="40" height="40" class="rounded-circle" style="object-fit:cover;">';
             })
             ->addColumn('contact', function($user){
-                return $user->email.'<br>'.$user->telephone;
+                return e($user->email) . '<br>' . e($user->telephone);
             })
             ->addColumn('actions', function ($user) {
                 $statusIcon  = $user->statut === 'actif' ? 'fa-toggle-on' : 'fa-toggle-off';
