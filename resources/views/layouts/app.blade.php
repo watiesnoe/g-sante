@@ -9,6 +9,7 @@
 <div id="page-container"
      class="sidebar-o sidebar-light enable-page-overlay side-scroll page-header-fixed main-content-narrow">
 
+    @php $menu = \App\Support\MenuCategories::construire(); @endphp
     @include('layouts.partials.sidebare')
     <!-- END Sidebar -->
 
@@ -17,7 +18,7 @@
 
     <!-- Main Container -->
     <main id="main-container">
-        <!-- Hero -->
+        @include('layouts.partials.onglets')
 
 
         @if(!\App\Models\Etablissement::courant()->estConfigure() && !request()->routeIs('etablissement.*') && auth()->user()?->can('parametres.etablissement'))
