@@ -24,9 +24,26 @@ class LaboratoireController extends Controller
             ->when($request->boolean('mes'), fn($q) => $q->whereHas('consultation', fn($c) => $c->where('medecin_id', Auth::id())))
             ->when($statut === 'en_cours', fn($q) => $q->whereIn('statut', ['demande', 'preleve', 'planifie', 'realise', 'saisi']),
                 fn($q) => $q->where('statut', $statut))
+            // Recherche : chaque mot doit se retrouver dans le patient, l'examen ou le prescripteur
+            ->when(trim((string) $request->q) !== '', function ($q) use ($request) {
+                foreach (preg_split('/\s+/', trim((string) $request->q)) as $mot) {
+                    $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $mot) . '%';
+                    $q->where(fn($w) => $w->where('examen', 'like', $like)
+                        ->orWhereHas('consultation.patient', fn($p) => $p->where('nom', 'like', $like)
+                            ->orWhere('prenom', 'like', $like)
+                            ->orWhere('numero_dossier', 'like', $like)
+                            ->orWhere('telephone', 'like', $like))
+                        ->orWhereHas('consultation.medecin', fn($m) => $m->where('name', 'like', $like)));
+                }
+            })
             ->latest()->limit(300)->get();
 
         $suivants = $examens->mapWithKeys(fn($e) => [$e->id => array_diff($workflow->suivants('examen', $e->statut), ['saisi', 'valide'])]);
+
+        // Filtres et recherche en AJAX : seules les lignes du tableau sont renvoyées
+        if ($request->ajax()) {
+            return view('application.laboratoire._lignes', compact('examens', 'suivants'));
+        }
 
         return view('application.laboratoire.index', compact('examens', 'statut', 'suivants'));
     }
@@ -39,22 +56,32 @@ class LaboratoireController extends Controller
         try {
             $service->passerA($examen, $request->vers, $request->only('motif', 'planifie_le'));
         } catch (ValidationException $e) {
-            return back()->with('error', collect($e->errors())->flatten()->first());
+            return $this->retour($request, false, collect($e->errors())->flatten()->first());
         }
 
-        return back()->with('success', $examen->examen . ' : ' . PrescriptionExamen::STATUTS[$examen->statut] . '.');
+        return $this->retour($request, true, $examen->examen . ' : ' . PrescriptionExamen::STATUTS[$examen->statut] . '.');
     }
 
-    public function valider(PrescriptionExamen $examen, LaboratoireService $service)
+    public function valider(Request $request, PrescriptionExamen $examen, LaboratoireService $service)
     {
         try {
             $service->valider($examen);
         } catch (AuthorizationException $e) {
-            return back()->with('error', $e->getMessage());
+            return $this->retour($request, false, $e->getMessage());
         } catch (ValidationException $e) {
-            return back()->with('error', collect($e->errors())->flatten()->first());
+            return $this->retour($request, false, collect($e->errors())->flatten()->first());
         }
 
-        return back()->with('success', 'Résultat validé : ' . $examen->examen . '.');
+        return $this->retour($request, true, 'Résultat validé : ' . $examen->examen . '.');
+    }
+
+    /** Boutons du tableau : réponse JSON en AJAX (la page rafraîchit ses lignes), sinon retour à la page. */
+    private function retour(Request $request, bool $reussi, string $message)
+    {
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message], $reussi ? 200 : 422);
+        }
+
+        return back()->with($reussi ? 'success' : 'error', $message);
     }
 }
