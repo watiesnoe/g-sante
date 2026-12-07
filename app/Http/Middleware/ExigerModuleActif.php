@@ -51,11 +51,8 @@ class ExigerModuleActif
         foreach (self::CHEMINS as $module => $chemins) {
             if ($request->is(...$chemins) && !$etablissement->moduleActif($module)) {
                 $message = 'Le module « ' . (Etablissement::MODULES[$module]['label'] ?? $module) . ' » n\'est pas activé pour cet établissement.';
-                if ($request->expectsJson() || $request->ajax()) {
-                    return response()->json(['message' => $message], 403);
-                }
-
-                return redirect()->route('dashboard')->with('error', $message);
+                // Refus 403, comme le refus par permission (REC-03, RG-16)
+                abort(403, $message);
             }
         }
 

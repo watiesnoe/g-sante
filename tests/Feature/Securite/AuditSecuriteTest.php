@@ -79,7 +79,7 @@ it('échappe le nom d\'un compte dans la liste des utilisateurs (XSS stockée)',
 it('ne permet plus l\'inscription libre', function () {
     $this->get('/register')->assertNotFound();
     $this->post('/register', ['name' => 'Inconnu', 'email' => 'inconnu@x.ml', 'password' => 'motdepasse1', 'password_confirmation' => 'motdepasse1'])
-        ->assertStatus(405);
+        ->assertNotFound();
 
     expect(User::where('email', 'inconnu@x.ml')->exists())->toBeFalse();
 });
@@ -93,12 +93,14 @@ it('refuse l\'annuaire du personnel et la caisse à un compte sans droit', funct
 });
 
 it('ferme dès l\'adresse un module désactivé pour l\'établissement', function () {
-    // Le profil CSRéf n'a pas le module Rendez-vous : l'emploi du temps (contrôlé par rôle) doit être fermé
+    // Module Rendez-vous désactivé : l'emploi du temps (contrôlé par rôle, pas par permission) doit être fermé
+    $etablissement = Etablissement::courant();
+    $etablissement->update(['modules' => array_values(array_diff($etablissement->modules, ['rendezvous']))]);
+    Etablissement::oublierCourant();
     expect(Etablissement::courant()->moduleActif('rendezvous'))->toBeFalse();
     $admin = compteDeTest('admin@exemple.com');
 
-    $this->actingAs($admin)->get(route('emploi-du-temps.index'))
-        ->assertRedirect(route('dashboard'))->assertSessionHas('error');
+    $this->actingAs($admin)->get(route('emploi-du-temps.index'))->assertForbidden();
 });
 
 it('réserve les référentiels communs (assurances, maladies…) à la plateforme', function () {
