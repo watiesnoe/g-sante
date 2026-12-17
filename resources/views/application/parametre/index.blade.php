@@ -40,7 +40,7 @@
             $('#services-table').DataTable({
                 processing: true,
                 serverSide: true,
-                ajax: "{{ route('service.index') }}",
+                ajax: "{{ route('configuration') }}",
                 columns: [
                     { data: 'nom', name: 'nom' },
                     { data: 'description', name: 'description' },

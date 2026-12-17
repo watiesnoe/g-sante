@@ -77,6 +77,7 @@ class PatientController extends Controller
             'provenance'       => [\Illuminate\Validation\Rule::requiredIf(fn() => \App\Models\Etablissement::courant()->parametre('patient.provenance')), 'nullable', \Illuminate\Validation\Rule::in(array_keys(Patient::PROVENANCES))],
             'cscom_origine'    => 'nullable|required_if:provenance,cscom|string|max:255',
         ], ['cscom_origine.required_if' => 'Indiquez le CSCom qui a référé le patient.']);
+        $validated = self::ageDepuisNaissance($validated);
 
         // EF-02.02 : signaler les doublons probables avant de créer le dossier
         if (!$request->boolean('confirmer_doublon')) {
@@ -102,7 +103,11 @@ class PatientController extends Controller
     {
         abort_unless(Auth::user()->can('patients.search'), 403, 'Accès non autorisé : vous n\'avez pas la permission de rechercher un patient.');
 
-        $query = Patient::forUserStructure(Auth::user())->where(function($q) use ($request) {
+        // Recherche d'identification (accueil, ticket, rendez-vous, urgences, maternité…) :
+        // tous les patients de l'établissement, sinon un patient tout juste enregistré, ou
+        // suivi par un autre service, est introuvable (recette du 17/12/2026). Seuls des
+        // champs d'identité sont renvoyés ; le dossier médical reste filtré par structure (show).
+        $query = Patient::query()->where(function($q) use ($request) {
             $q->where('nom', 'like', '%'.$request->q.'%')
               ->orWhere('prenom', 'like', '%'.$request->q.'%')
               ->orWhere('telephone', 'like', '%'.$request->q.'%')
@@ -187,6 +192,7 @@ public function update(Request $request, Patient $patient)
         'provenance' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(Patient::PROVENANCES))],
         'cscom_origine' => 'nullable|required_if:provenance,cscom|string|max:255',
     ]);
+    $validated = self::ageDepuisNaissance($validated);
 
     // Mise à jour en base de données
     $patient->update($validated);
@@ -235,5 +241,18 @@ public function update(Request $request, Patient $patient)
             ->setPaper('a4', 'portrait');
 
         return $pdf->download("dossier_{$patient->nom}_{$patient->prenom}.pdf");
+    }
+
+    /**
+     * Date de naissance connue : l'âge en est déduit (recette du 17/12/2026 : « 30 ans »
+     * était accepté pour un patient né en 1950). Sans date, l'âge saisi (souvent estimé) reste.
+     */
+    private static function ageDepuisNaissance(array $validated): array
+    {
+        if (!empty($validated['date_naissance'])) {
+            $validated['age'] = \Carbon\Carbon::parse($validated['date_naissance'])->age;
+        }
+
+        return $validated;
     }
 }

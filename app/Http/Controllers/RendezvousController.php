@@ -138,15 +138,20 @@ class RendezvousController extends Controller
         }
         // ────────────────────────────────────────────────────────────────
 
+        // 🔒 Patient et médecin de l'établissement courant, et le médecin doit être médecin
+        // (recette du 17/12/2026 : un patient d'un autre établissement, une secrétaire ou un
+        // identifiant inexistant étaient acceptés, ce dernier en erreur 500)
+        $request->merge(['patient_id' => $patientId, 'medecin_id' => $medecinId]);
         $request->validate([
+            'patient_id'      => 'required|existe:patients,id',
+            'medecin_id'      => ['bail', 'required', 'existe:users,id', \App\Validation\PeutConsulter::medecin()],
             'consultation_id' => 'nullable|existe:consultations,id',
             'date_heure'      => 'required|date|after_or_equal:today', // 🔒 pas de rendez-vous dans le passé
             'motif'           => 'nullable|string|max:255',
+        ], [
+            'patient_id.required' => 'Choisissez le patient du rendez-vous.',
+            'medecin_id.required' => 'Choisissez le médecin du rendez-vous.',
         ]);
-
-        // Valider que patient et médecin ont bien été résolus
-        abort_if(empty($patientId), 422, 'Patient introuvable.');
-        abort_if(empty($medecinId), 422, 'Médecin introuvable.');
 
         $data = [
             'patient_id'      => $patientId,
@@ -335,7 +340,7 @@ class RendezvousController extends Controller
         $request->validate([
             'date_heure' => 'required|date|after_or_equal:today', // 🔒 pas de rendez-vous dans le passé
             'motif'      => 'nullable|string|max:255',
-            'medecin_id' => 'required|existe:users,id', // s'adapte à votre table des médecins/utilisateurs
+            'medecin_id' => ['bail', 'required', 'existe:users,id', \App\Validation\PeutConsulter::medecin()],
             'statut'     => 'required|in:prevu,en_attente,realise,absent,annule',
         ]);
 

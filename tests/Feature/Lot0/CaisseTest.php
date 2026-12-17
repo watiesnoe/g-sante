@@ -23,7 +23,7 @@ function creerTicket($test, float $prix = 5000): Ticket
     $test->actingAs($test->caissier)->postJson(route('tickets.store'), [
         'patient_id' => Fabrique::patient()->id,
         'service_medical_id' => $prestation->service_medical_id,
-        'medecin_id' => $test->responsable->id,
+        'medecin_id' => Fabrique::utilisateur(['consultations.create'])->id, // le ticket oriente vers un médecin
         'items' => [['prestation_id' => $prestation->id, 'prix_unitaire' => $prix, 'quantite' => 1, 'remise' => 0, 'sous_total' => $prix, 'service' => 'MG']],
     ])->assertOk();
 

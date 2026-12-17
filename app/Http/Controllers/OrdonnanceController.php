@@ -124,6 +124,16 @@ class OrdonnanceController extends Controller
             'quantites.*'     => 'nullable|integer|min:1',
         ]);
 
+        // EF-04.04 : même alerte d'allergie que dans la consultation (recette du 17/12/2026 :
+        // l'ordonnance faite hors consultation, en maternité par exemple, ne la vérifiait pas)
+        $patient = $request->consultation_id
+            ? Consultation::find($request->consultation_id)?->patient
+            : \App\Models\Patient::find($request->patient_id);
+        $alertes = \App\Services\AllergieService::alertes($patient, (array) $request->medicaments);
+        if ($alertes && !$request->boolean('confirmer_allergie')) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['allergie' => 'Allergie connue du patient : ' . implode(' ; ', $alertes) . '. Confirmez la prescription si elle est voulue.']);
+        }
+
         DB::beginTransaction();
         try {
             $consultationId = $request->consultation_id;
@@ -244,7 +254,27 @@ class OrdonnanceController extends Controller
             }
         }
 
+        // 🔒 Recette du 17/12/2026 : une ordonnance déjà payée pouvait être encaissée une
+        // seconde fois, et n'importe quel médicament, en n'importe quelle quantité, y être vendu.
+        if (in_array($ordonnance->statutordo, ['paye', 'partiellement'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Cette ordonnance est déjà payée. Annulez la vente avant d\'en enregistrer une nouvelle.',
+            ], 422);
+        }
+
+        $prescrits = $ordonnance->medicaments()->get()->keyBy('id');
+        foreach ($request->medicaments as $medId => $qteDemandee) {
+            if (!$prescrits->has((int) $medId)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Un médicament demandé ne figure pas sur cette ordonnance.',
+                ], 422);
+            }
+        }
+
         $montantTotal = 0;
+        $qteDelivree = 0;
         
         // Vérifier si la caisse est ouverte
         if (!\App\Models\CaisseSession::hasOpenSession()) {
@@ -254,7 +284,7 @@ class OrdonnanceController extends Controller
             ], 403);
         }
         
-        DB::transaction(function() use ($request, $ordonnance, &$montantTotal) {
+        DB::transaction(function() use ($request, $ordonnance, $prescrits, &$montantTotal, &$qteDelivree) {
             $stock = app(StockService::class);
             $tiersPayant = app(\App\Services\TiersPayantService::class);
             $patient = $ordonnance->consultation?->patient;
@@ -263,7 +293,10 @@ class OrdonnanceController extends Controller
                 // 🔒 Verrou pessimiste pour éviter une survente en cas de paiements concurrents
                 $med = Medicament::where('id', $medId)->lockForUpdate()->firstOrFail();
                 // Seuls les lots non périmés sont vendables (RG-10)
-                $qteFinale = min((int) $qteDemandee, $stock->disponible($med));
+                // Jamais plus que la quantité prescrite (quand elle est renseignée)
+                $qtePrescrite = (int) ($prescrits[$med->id]->pivot->quantite ?? 0);
+                $qteFinale = min((int) $qteDemandee, $stock->disponible($med), $qtePrescrite > 0 ? $qtePrescrite : PHP_INT_MAX);
+                $qteDelivree += max(0, $qteFinale);
 
                 if ($qteFinale > 0) {
                     // Mettre à jour la ligne pivot de manière robuste
@@ -295,6 +328,11 @@ class OrdonnanceController extends Controller
                 }
             }
 
+            // Rien n'a pu être délivré (rupture de stock) : l'ordonnance reste impayée
+            if ($qteDelivree === 0) {
+                return;
+            }
+
             // Mise à jour de l’ordonnance (retrait de la colonne fictive 'montant')
             $ordonnance->update([
                 'date_paiement' => now(),
@@ -312,6 +350,13 @@ class OrdonnanceController extends Controller
                 );
             }
         });
+
+        if ($qteDelivree === 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Aucun médicament n\'a pu être délivré : stock épuisé. L\'ordonnance reste impayée.',
+            ], 422);
+        }
 
         return response()->json([
             'success' => true,

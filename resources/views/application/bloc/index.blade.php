@@ -49,7 +49,7 @@
                             <div class="col-7"><input type="datetime-local" name="debut_prevu" class="form-control" value="{{ old('debut_prevu', $jour->copy()->setTime(8, 0)->format('Y-m-d\TH:i')) }}" required></div>
                             <div class="col-5"><input type="number" name="duree_prevue_min" class="form-control" value="{{ old('duree_prevue_min', 60) }}" min="10" placeholder="Durée (min)"></div>
                             <div class="col-6"><select name="chirurgien_id" class="form-select js-select2" style="width:100%" required><option value="">Chirurgien…</option>@foreach($chirurgiens as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
-                            <div class="col-6"><select name="anesthesiste_id" class="form-select js-select2" style="width:100%"><option value="">Anesthésiste…</option>@foreach($chirurgiens as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
+                            <div class="col-6"><select name="anesthesiste_id" class="form-select js-select2" style="width:100%"><option value="">Anesthésiste…</option>@foreach($anesthesistes as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
                             <div class="col-6"><input type="text" name="type_anesthesie" class="form-control" placeholder="Anesthésie (AG, rachi…)"></div>
                             <div class="col-6"><select name="prestation_id" class="form-select js-select2" style="width:100%"><option value="">Acte facturé…</option>@foreach($prestations as $p)<option value="{{ $p->id }}">{{ $p->nom }}</option>@endforeach</select></div>
                         </div>

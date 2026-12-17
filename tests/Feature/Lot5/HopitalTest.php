@@ -20,7 +20,7 @@ beforeEach(function () {
 });
 
 it('mène un patient des urgences au bloc puis à la sortie : lits libérés, séjour facturé en entier (REC-16)', function () {
-    $chirurgien = Fabrique::utilisateur(['urgences.gerer', 'urgences.view', 'bloc.view', 'bloc.programmer', 'hospitalisations.edit']);
+    $chirurgien = Fabrique::utilisateur(['urgences.gerer', 'urgences.view', 'bloc.view', 'bloc.programmer', 'hospitalisations.edit', 'consultations.create']);
     $this->actingAs($chirurgien);
     $patient = Fabrique::patient();
     $litA = Lit::create(['numero' => 'C1', 'salle_id' => $this->chambre->id, 'statut' => 'Libre']);
@@ -44,7 +44,7 @@ it('mène un patient des urgences au bloc puis à la sortie : lits libérés, s�
     // Une seconde intervention sur le même créneau et la même salle est refusée
     $this->post(route('bloc.store'), [
         'patient_id' => Fabrique::patient()->id, 'salle_id' => $this->bloc->id, 'libelle' => 'Autre', 'urgence' => 'programmee',
-        'debut_prevu' => now()->addHour()->addMinutes(30)->format('Y-m-d H:i'), 'duree_prevue_min' => 60, 'chirurgien_id' => Fabrique::utilisateur()->id,
+        'debut_prevu' => now()->addHour()->addMinutes(30)->format('Y-m-d H:i'), 'duree_prevue_min' => 60, 'chirurgien_id' => Fabrique::utilisateur(['consultations.create'])->id,
     ])->assertSessionHasErrors('debut_prevu');
 
     $this->post(route('bloc.action', [$intervention, 'demarrer']));
