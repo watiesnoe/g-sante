@@ -240,7 +240,9 @@ return [
         'notifiable' => Notifiable::class,
 
         'mail' => [
-            'to' => env('BACKUP_MAIL_TO', 'admin@example.com'),
+            // « ?: » : BACKUP_MAIL_TO laissé vide dans .env (cas de .env.example) donnait une adresse
+            // vide, refusée au démarrage de toute commande artisan
+            'to' => env('BACKUP_MAIL_TO') ?: 'admin@example.com',
 
             'from' => [
                 'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
