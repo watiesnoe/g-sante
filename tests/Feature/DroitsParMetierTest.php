@@ -11,7 +11,6 @@ use Tests\Support\Fabrique;
  * Répartition des droits par métier décidée le 18/12/2026, après la recette :
  * liste des patients, dossier médical, fiche médicament et emploi du temps.
  */
-
 beforeEach(function () {
     Fabrique::etablissement();
     $this->medecin = Fabrique::utilisateur(['consultations.create']);

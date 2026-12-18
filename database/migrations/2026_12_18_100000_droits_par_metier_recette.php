@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * Répartition des droits décidée après la recette du 17/12/2026 :
@@ -23,7 +24,7 @@ return new class extends Migration
 
     public function up(): void
     {
-        if (!Schema::hasTable('permissions') || !Schema::hasTable('roles')) {
+        if (! Schema::hasTable('permissions') || ! Schema::hasTable('roles')) {
             return;
         }
 
@@ -42,7 +43,7 @@ return new class extends Migration
             }
         }
 
-        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 
     public function down(): void

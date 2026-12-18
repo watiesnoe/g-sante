@@ -16,9 +16,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 class PeutConsulter implements ValidationRule
 {
     /** @param string[] $permissions il suffit d'en avoir une */
-    public function __construct(private array $permissions, private string $message)
-    {
-    }
+    public function __construct(private array $permissions, private string $message) {}
 
     public static function medecin(): self
     {
@@ -34,8 +32,8 @@ class PeutConsulter implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         $user = User::find($value);
-        $autorise = $user && collect($this->permissions)->contains(fn($p) => $user->can($p));
-        if (!$autorise) {
+        $autorise = $user && collect($this->permissions)->contains(fn ($p) => $user->can($p));
+        if (! $autorise) {
             $fail($this->message);
         }
     }
