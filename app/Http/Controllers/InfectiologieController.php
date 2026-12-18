@@ -40,7 +40,8 @@ class InfectiologieController extends Controller
     {
         abort_unless(Auth::user()->can('infectiologie.view'), 403, 'Accès non autorisé.');
 
-        $search = $request->input('search');
+        // Texte seulement : un tableau (?search[]=…) provoquait une erreur 500
+        $search = is_string($request->input('search')) ? $request->input('search') : null;
 
         $query = \App\Models\Maladie::actives()->with(['protocole', 'symptomes'])
             ->withCount('consultations');

@@ -466,7 +466,8 @@ class UserController extends Controller
     {
         $query = User::deLEtablissement()->role('medecin')->where('statut', 'actif');
 
-        if ($request->has('search') && $request->search != '') {
+        // Texte seulement : un tableau (?search[]=…) provoquait une erreur 500
+        if (is_string($request->search) && $request->search !== '') {
             $search = $request->search;
             $query->where(function($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")

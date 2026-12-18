@@ -59,9 +59,6 @@ class OrdonnanceController extends Controller
                     if ($user->can('ordonnances.payer')) {
                         $html .= '<a href="'.route('ordonnances.paiement', $ord).'" class="btn btn-sm btn-outline-success" title="Payer"><i class="fa fa-credit-card"></i></a> ';
                     }
-                    if ($user->can('ordonnances.delete')) {
-                        $html .= '<button type="button" data-url="'.route('ordonnances.destroy', $ord).'" class="btn btn-sm btn-outline-danger btn-delete" title="Supprimer"><i class="fa fa-trash"></i></button>';
-                    }
 
                     return '<div class="d-flex align-items-center justify-content-center gap-1">' . $html . '</div>';
                 })

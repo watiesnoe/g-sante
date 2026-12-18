@@ -205,16 +205,16 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::resource('/services', ServiceMedicalController::class);
     Route::resource('prestations', PrestationController::class);
-    Route::resource('lits', LitController::class);
+    Route::resource('lits', LitController::class)->except(['create']); // création depuis la liste (pas de page dédiée)
     Route::resource('salles', SalleController::class);
     Route::resource('examens', ExamenController::class)->except(['show']);
-    Route::resource('prescriptions', PrescriptionExamenController::class);
+    Route::resource('prescriptions', PrescriptionExamenController::class)->except(['create', 'show']); // prescription depuis la consultation
     Route::get('prescriptions/{consultation}/pdf', [PrescriptionExamenController::class, 'pdf'])->name('prescriptions.pdf');
-    Route::resource('reponses', ResultatExamenController::class);
+    Route::resource('reponses', ResultatExamenController::class)->except(['create', 'show']); // saisie par reponse.create
     Route::get('reponses/{id}/create', [ResultatExamenController::class, 'reponse'])->name('reponse.create');
     Route::get('reponses/{resultatExamen}/fichier', [ResultatExamenController::class, 'download'])->name('reponses.fichier');
     Route::post('unites/prix-forfaitaire', [UniteController::class, 'prixForfaitaire'])->name('unites.prix_forfaitaire');
-    Route::resource('unites', UniteController::class);
+    Route::resource('unites', UniteController::class)->except(['create']); // unités saisies avec le médicament
     Route::resource('familles', FamilleController::class)->except(['create']);
     Route::resource('maladies', MaladieController::class)->except(['create']);
     Route::delete('maladies-bulk', [MaladieController::class, 'destroyBulk'])->name('maladies.destroyBulk');
@@ -240,7 +240,6 @@ Route::middleware('auth')->group(function () {
     Route::get('consultations/{consultation}/suivis/create', [SuiviController::class, 'create'])
         ->name('consultations.suivi.create');
 
-    Route::get('/rendezvous/data', [RendezvousController::class, 'getData'])->name('rendezvous.data');
     Route::get('/rendezvous/realiser', [RendezvousController::class, 'realiser'])->name('rendezvous.realiser');
 
     // Emploi du temps des médecins
@@ -261,7 +260,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/rendezvous/{rendezvous}', [RendezvousController::class, 'destroy'])->name('rendezvous.destroy');
     Route::post('rendezvous/{rendezvous}/marquer-realise', [RendezvousController::class, 'marquerRealise'])
         ->name('rendezvous.marquerRealise');
-    Route::resource('ordonnances', OrdonnanceController::class);
+    // Une ordonnance n'est ni modifiée ni supprimée : une vente s'annule (annulerPaiement)
+    Route::resource('ordonnances', OrdonnanceController::class)->except(['edit', 'update', 'destroy']);
     Route::get('ordonnances/{ordonnance}/pdf', [OrdonnanceController::class, 'pdf'])->name('ordonnances.pdf');
     Route::get('ordonnances/{ordonnance}/paiement', [OrdonnanceController::class, 'paiementForm'])
         ->name('ordonnances.paiement');
@@ -331,7 +331,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/patients/{patient}/dossier', [PatientController::class, 'print'])->name('patients.medicales');
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
-    Route::get('/users/datatable', [UserController::class, 'datatable'])->name('users.datatable');
     Route::get('/users/data', [UserController::class, 'getData'])->name('users.data');
     Route::post('/users', [UserController::class, 'store'])->name('users.store');
     Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
@@ -359,7 +358,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/api/medicaments-list', [\App\Http\Controllers\InfectiologieController::class, 'getMedicaments'])->name('api.medicaments.list');
     });
 
-    Route::get('/api/clinical/interrogation', [\App\Http\Controllers\DiagnosticController::class, 'interrogate'])->name('clinical.interrogation');
     Route::get('/api/clinical/suggest-symptoms', [\App\Http\Controllers\DiagnosticController::class, 'suggestFollowUp'])->name('clinical.suggest_symptoms');
     Route::post('/suivi-traitements-store', [\App\Http\Controllers\SuiviTraitementController::class, 'store'])->name('suivi.store');
     Route::get('/consultation/{id}/suivis', [\App\Http\Controllers\SuiviTraitementController::class, 'getByConsultation'])->name('suivi.get');
@@ -375,7 +373,7 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
-    Route::resource('roles', RolePermissionController::class);
+    Route::resource('roles', RolePermissionController::class)->except(['show']);
     Route::put('roles/{role}/permissions', [RolePermissionController::class, 'updatePermissions'])
         ->name('roles.permissions.update');
     Route::get('permissions', [RolePermissionController::class, 'permissions'])

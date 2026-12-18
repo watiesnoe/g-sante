@@ -233,3 +233,25 @@ describe('contrôles médicaux', function () {
         expect(\App\Models\Ordonnance::count())->toBe(1);
     });
 });
+
+it('ne déclare aucune route vers une méthode de contrôleur absente (erreur 500)', function () {
+    $absentes = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())
+        ->filter(fn($r) => is_string($r->getAction('uses')) && str_contains($r->getAction('uses'), '@'))
+        ->reject(function ($r) {
+            [$classe, $methode] = explode('@', $r->getAction('uses'));
+            return method_exists($classe, $methode);
+        })
+        ->map(fn($r) => implode('|', $r->methods()) . ' /' . $r->uri())
+        ->values()->all();
+
+    expect($absentes)->toBe([]);
+});
+
+it('ignore un paramètre de recherche envoyé sous forme de tableau, sans erreur serveur', function () {
+    Fabrique::etablissement();
+    \App\Models\Role::findOrCreate('medecin', 'web'); // créé par le seeder en production
+    $this->actingAs(Fabrique::utilisateur(['infectiologie.view']));
+
+    $this->get('/medecins?search[]=x')->assertOk();
+    $this->get('/infectiologie/pathologies?search[]=x')->assertOk();
+});
