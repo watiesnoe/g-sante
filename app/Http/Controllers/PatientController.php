@@ -65,7 +65,7 @@ class PatientController extends Controller
             'prenom'           => 'required|string|max:255',
             'genre'            => 'required|in:M,F',
             // Téléphone partageable (famille) ; ethnie facultative : donnée sensible sans finalité médicale
-            'telephone'        => 'required|string|max:20',
+            'telephone'        => ['required', 'string', 'max:20', 'regex:' . Patient::FORMAT_TELEPHONE],
             'ethnie'           => 'nullable|string|max:255',
             'age'              => 'required|integer|min:0|max:130',
             'assurance_id'     => 'nullable|existe:assurances,id',
@@ -180,7 +180,7 @@ public function update(Request $request, Patient $patient)
         'nom' => 'required|string|max:255',
         'prenom' => 'required|string|max:255',
         'genre' => 'required|in:M,F',
-        'telephone' => 'required|string|max:20',
+        'telephone' => ['required', 'string', 'max:20', 'regex:' . Patient::FORMAT_TELEPHONE],
         'ethnie' => 'nullable|string|max:255',
         'age' => 'required|integer|min:0|max:130',
         'assurance_id' => 'nullable|existe:assurances,id',

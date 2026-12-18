@@ -321,12 +321,12 @@ class UserController extends Controller
         $this->authorize('update', $user);
         $this->exigerMemeEtablissement($user);
 
-        try {
-            // ✅ Validation du statut reçu
-            $request->validate([
-                'statut' => 'required|in:actif,inactif,suspendu'
-            ]);
+        // Hors du try/catch : un statut hors liste reçoit un message de validation (422), pas une erreur 500
+        $request->validate([
+            'statut' => 'required|in:actif,inactif,suspendu'
+        ], ['statut.in' => 'Statut inconnu : choisissez actif, inactif ou suspendu.']);
 
+        try {
             if ($request->statut !== 'actif' && ($refus = $this->refusDesactivation($user))) {
                 return response()->json(['success' => false, 'message' => $refus], 403);
             }
@@ -351,7 +351,7 @@ class UserController extends Controller
             // ✅ Réponse JSON vers ton AJAX
             return response()->json([
                 'success' => true,
-                'message' => "Statut mis à jour avec succès !".$user->statut,
+                'message' => "Compte de {$user->prenom} {$user->nom} : statut « {$user->statut} » enregistré.",
                 'statut' => $user->statut
             ]);
         } catch (\Exception $e) {

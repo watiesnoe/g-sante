@@ -255,3 +255,114 @@ it('ignore un paramètre de recherche envoyé sous forme de tableau, sans erreur
     $this->get('/medecins?search[]=x')->assertOk();
     $this->get('/infectiologie/pathologies?search[]=x')->assertOk();
 });
+
+/*
+ * Anomalies moyennes et mineures de la recette du 17/12/2026.
+ */
+
+it('refuse un statut d\'utilisateur hors liste par un message, sans erreur serveur, et annonce clairement le nouveau statut', function () {
+    Fabrique::etablissement();
+    $proprietaire = Fabrique::utilisateur(['users.edit']);
+    $proprietaire->assignRole(\App\Models\Role::findOrCreate('admin', 'web'));
+    $agent = Fabrique::utilisateur();
+    $this->actingAs($proprietaire);
+
+    $this->postJson(route('users.status', $agent), ['statut' => 'banni'])
+        ->assertUnprocessable()->assertJsonValidationErrors(['statut' => 'Statut inconnu']);
+
+    $message = $this->postJson(route('users.status', $agent), ['statut' => 'suspendu'])->assertOk()->json('message');
+    expect($message)->toBe("Compte de {$agent->prenom} {$agent->nom} : statut « suspendu » enregistré.");
+});
+
+describe('créneaux de rendez-vous', function () {
+    beforeEach(function () {
+        Fabrique::etablissement();
+        $this->medecin = Fabrique::utilisateur(['consultations.create']);
+        $this->patient = Fabrique::patient();
+        $this->actingAs(Fabrique::utilisateur(['rendezvous.create']));
+        $this->demain10h = now()->addDay()->setTime(10, 0);
+    });
+
+    it('refuse une heure déjà passée aujourd\'hui', function () {
+        $this->travelTo(now()->setTime(15, 0));
+        $this->postJson(route('rendezvous.store'), ['patient_id' => $this->patient->id, 'medecin_id' => $this->medecin->id, 'date_heure' => now()->setTime(9, 0)->format('Y-m-d H:i')])
+            ->assertUnprocessable()->assertJsonValidationErrors(['date_heure' => 'dans le passé']);
+        $this->postJson(route('rendezvous.store'), ['patient_id' => $this->patient->id, 'medecin_id' => $this->medecin->id, 'date_heure' => now()->setTime(16, 0)->format('Y-m-d H:i')])
+            ->assertOk();
+    });
+
+    it('refuse un second rendez-vous chez le même médecin sur le même créneau, sauf si le premier est annulé', function () {
+        $donnees = fn($heure) => ['patient_id' => $this->patient->id, 'medecin_id' => $this->medecin->id, 'date_heure' => $heure->format('Y-m-d H:i')];
+
+        $this->postJson(route('rendezvous.store'), $donnees($this->demain10h))->assertOk();
+        $this->postJson(route('rendezvous.store'), $donnees($this->demain10h))
+            ->assertUnprocessable()->assertJsonValidationErrors(['date_heure' => 'déjà un rendez-vous à 10:00']);
+        $this->postJson(route('rendezvous.store'), $donnees($this->demain10h->copy()->addMinutes(10)))->assertUnprocessable();
+        $this->postJson(route('rendezvous.store'), $donnees($this->demain10h->copy()->addMinutes(15)))->assertOk();
+
+        // Un autre médecin reste libre au même moment
+        $this->postJson(route('rendezvous.store'), ['medecin_id' => Fabrique::utilisateur(['consultations.create'])->id] + $donnees($this->demain10h))->assertOk();
+
+        // Annulé, le créneau se libère
+        RendezVous::where('date_heure', $this->demain10h)->where('medecin_id', $this->medecin->id)->update(['statut' => 'annule']);
+        $this->postJson(route('rendezvous.store'), $donnees($this->demain10h))->assertOk();
+    });
+
+    it('laisse marquer absent un rendez-vous dont l\'heure est passée', function () {
+        $rdv = RendezVous::create(['patient_id' => $this->patient->id, 'medecin_id' => $this->medecin->id, 'date_heure' => now()->subHours(2), 'statut' => 'prevu']);
+        $this->actingAs(Fabrique::utilisateur(['rendezvous.edit']));
+
+        $this->put(route('rendezvous.update', $rdv), [
+            'date_heure' => $rdv->fresh()->date_heure, 'medecin_id' => $this->medecin->id, 'statut' => 'absent',
+        ])->assertSessionHasNoErrors()->assertRedirect(route('rendezvous.index'));
+        expect($rdv->fresh()->statut)->toBe('absent');
+    });
+});
+
+it('ramène le médecin vers ses prescriptions, et non vers une page refusée, après avoir prescrit un examen', function () {
+    Fabrique::etablissement();
+    $medecin = Fabrique::utilisateur(['examens.create', 'examens.view', 'consultations.create']);
+    $consultation = \App\Models\Consultation::create(['patient_id' => Fabrique::patient()->id, 'medecin_id' => $medecin->id, 'diagnostic' => 'x']);
+
+    $this->actingAs($medecin)->post(route('prescriptions.store'), ['consultation_id' => $consultation->id, 'examen' => 'NFS'])
+        ->assertRedirect(route('laboratoire.index', ['mes' => 1]));
+    $this->get(route('laboratoire.index', ['mes' => 1]))->assertOk();
+});
+
+it('indique l\'étape suivante possible quand un passage d\'examen est refusé', function () {
+    Fabrique::etablissement('clinique');
+    $laborantin = Fabrique::utilisateur(['examens.view', 'examens.results']);
+    $consultation = \App\Models\Consultation::create(['patient_id' => Fabrique::patient()->id, 'medecin_id' => $laborantin->id, 'diagnostic' => 'x']);
+    $examen = \App\Models\PrescriptionExamen::create(['consultation_id' => $consultation->id, 'examen' => 'Glycémie', 'type' => 'laboratoire', 'statut' => 'demande']);
+
+    $this->actingAs($laborantin)->post(route('laboratoire.etape', $examen), ['vers' => 'realise'])
+        ->assertSessionHas('error', fn($m) => str_contains($m, 'Étape suivante possible') && str_contains($m, 'Prélevé'));
+});
+
+it('refuse un téléphone de patient qui n\'est pas un numéro', function () {
+    Fabrique::etablissement();
+    $this->actingAs(Fabrique::utilisateur(['patients.create']));
+    $patient = ['nom' => 'Keita', 'prenom' => 'Awa', 'genre' => 'F', 'age' => 25];
+
+    $this->postJson(route('patients.store'), $patient + ['telephone' => 'abc'])
+        ->assertUnprocessable()->assertJsonValidationErrors(['telephone' => 'au moins 8 chiffres']);
+    $this->postJson(route('patients.store'), $patient + ['telephone' => '7612'])->assertUnprocessable();
+
+    foreach (['76123456', '+223 76 12 34 56', '76-12-34-56'] as $numero) {
+        $this->postJson(route('patients.store'), $patient + ['telephone' => $numero])->assertJsonMissingValidationErrors('telephone');
+    }
+});
+
+it('refuse un prix de vente inférieur au prix d\'achat', function () {
+    Fabrique::etablissement();
+    $this->actingAs(Fabrique::utilisateur(['stock.medicaments']));
+    $famille = \App\Models\Famille::firstOrCreate(['nom' => 'Antalgiques']);
+    $medicament = fn($achat, $vente) => [
+        'nom' => 'Ibuprofène 400', 'stock' => 0, 'stock_min' => 0, 'famille_id' => $famille->id,
+        'unites' => [['nom' => 'Comprimé', 'symbole' => 'cp', 'facteur' => 1, 'prix_achat' => $achat, 'prix_vente' => $vente]],
+    ];
+
+    $this->postJson(route('medicaments.store'), $medicament(200, 150))
+        ->assertUnprocessable()->assertJsonValidationErrors(['unites.0.prix_vente' => 'inférieur au prix d\'achat']);
+    $this->post(route('medicaments.store'), $medicament(200, 200))->assertSessionHasNoErrors()->assertRedirect(route('medicaments.index'));
+});

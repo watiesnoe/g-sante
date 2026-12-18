@@ -118,7 +118,10 @@ class PrescriptionExamenController extends Controller
 
         PrescriptionExamen::create($validated);
 
-        return redirect()->route('examens.index')->with('success', 'Examen prescrit avec succès.');
+        // Vers la liste des examens prescrits (poste laboratoire, « Mes prescriptions ») et non vers
+        // /examens, la configuration du catalogue, refusée au médecin (recette du 17/12/2026)
+        return redirect()->route('laboratoire.index', Auth::user()->can('consultations.create') ? ['mes' => 1] : [])
+            ->with('success', 'Examen prescrit avec succès.');
     }
 
     // Modifier (uniquement tant qu'aucun résultat n'a été saisi)

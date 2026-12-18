@@ -152,7 +152,11 @@ return [
     'ulid'                 => 'Le champ :attribute doit être un ULID valide.',
     'uuid'                 => 'Le champ :attribute doit être un UUID valide.',
 
-    'custom' => [],
+    'custom' => [
+        'telephone' => [
+            'regex' => 'Le numéro de téléphone doit contenir au moins 8 chiffres (ex. 76 12 34 56 ou +223 76 12 34 56).',
+        ],
+    ],
 
     /*
      * Libellés lisibles des champs (au lieu de « patient id », « medecin id »…).

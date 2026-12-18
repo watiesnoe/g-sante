@@ -15,6 +15,12 @@ class Patient extends Model {
 
     protected $casts = ['date_naissance' => 'date'];
 
+    /**
+     * Téléphone : chiffres, avec indicatif « + » et séparateurs (espace, point, tiret,
+     * parenthèses) facultatifs ; au moins 8 chiffres (numéros maliens). « abc » est refusé.
+     */
+    public const FORMAT_TELEPHONE = '/^\+?(?:[\s.\-()]*\d){8,15}[\s.\-()]*$/';
+
     public const PROVENANCES = [
         'domicile'   => 'Domicile',
         'cscom'      => 'Référé par un CSCom',
