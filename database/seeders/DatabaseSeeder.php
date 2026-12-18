@@ -44,7 +44,8 @@ class DatabaseSeeder extends Seeder
         }
 
         // 9b. Guide des médicaments (MSF) s'il est fourni, puis référentiel médical (OMS) relié au guide
-        $guide = env('GUIDE_MSF_PDF', base_path('guideline-339-fr (1).pdf'));
+        // Le PDF n'est jamais versionné (droits d'auteur MSF) : à déposer dans storage/app/guides
+        $guide = env('GUIDE_MSF_PDF', storage_path('app/guides/guide-msf.pdf'));
         if (is_file($guide)) {
             $this->command->call('referentiel:importer-msf', ['fichier' => $guide]);
         }
