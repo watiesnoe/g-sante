@@ -16,7 +16,8 @@ class PatientController extends Controller
 
         if ($request->ajax()) {
             $year = session('exercice_year', date('Y'));
-            $patients = Patient::forUserStructure(Auth::user())
+            // Portée selon le métier : secrétariat tous, soignants leurs patients, pharmacie et labo en cours
+            $patients = Patient::visiblesDansListe(Auth::user())
                 ->select(['patients.id', 'patients.uuid', 'patients.numero_dossier', 'patients.nom', 'patients.prenom', 'patients.genre', 'patients.telephone', 'patients.created_at'])
                 ->whereYear('patients.created_at', $year);
 
@@ -27,7 +28,8 @@ class PatientController extends Controller
                     $user = Auth::user();
                     $html = '';
 
-                    if ($user->can('patients.view') || $user->can('patients.dossier')) {
+                    // Le dossier médical est réservé aux soignants (patients.dossier) : pas de bouton menant à un refus
+                    if ($user->can('patients.dossier')) {
                         $html .= '<a href="'.route('patients.show', $patient).'" class="btn btn-sm btn-outline-primary" title="Voir"><i class="fa fa-eye"></i></a>';
                     }
                     if ($user->can('patients.edit')) {

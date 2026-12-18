@@ -17,12 +17,35 @@ class EmploiDuTempsController extends Controller
      * - Pour un médecin: affiche son propre emploi du temps.
      * - Pour un admin/superadmin: affiche l'emploi du temps de tous les médecins et permet la planification.
      */
+    /**
+     * Qui voit l'emploi du temps des médecins (décision du 18/12/2026) :
+     * - administration : tous, et le planifie ;
+     * - médecin : le sien (les gardes sont dans Personnel → Gardes) ;
+     * - secrétariat (gestion des rendez-vous) : tous, en lecture ;
+     * - les autres (pharmacie, laboratoire…) : non, ils consultent les gardes.
+     * @return 'tous'|'sien'
+     */
+    private function portee(): string
+    {
+        $user = Auth::user();
+        if ($user->hasRole(['super_admin', 'superadmin', 'admin'])) {
+            return 'tous';
+        }
+        if ($user->hasRole('medecin')) {
+            return 'sien';
+        }
+        abort_unless($user->can('rendezvous.create'), 403,
+            'L\'emploi du temps des médecins est réservé à l\'administration, aux médecins et au secrétariat. Consultez les gardes et astreintes (menu Personnel).');
+
+        return 'tous';
+    }
+
     public function index(Request $request)
     {
         $user = Auth::user();
 
         $isAdmin = $user->hasRole(['super_admin', 'superadmin', 'admin']);
-        $isMedecinOnly = $user->hasRole('medecin') && !$isAdmin;
+        $isMedecinOnly = $this->portee() === 'sien';
 
         if ($isMedecinOnly) {
             $medecins = User::where('id', $user->id)
@@ -83,7 +106,7 @@ class EmploiDuTempsController extends Controller
         $user = Auth::user();
         $medecinId = $request->medecin_id;
 
-        if ($user->hasRole('medecin') && !$user->hasRole(['super_admin', 'superadmin', 'admin'])) {
+        if ($this->portee() === 'sien') {
             $medecinId = $user->id;
         }
 
@@ -114,6 +137,7 @@ class EmploiDuTempsController extends Controller
      */
     public function disponiblesParJour(Request $request)
     {
+        $this->portee(); // même accès que l'écran (prise de rendez-vous)
         $jour = (int) $request->get('jour', Carbon::now()->dayOfWeekIso);
 
         $medecins = User::deLEtablissement()->role('medecin')
