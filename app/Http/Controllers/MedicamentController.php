@@ -148,8 +148,9 @@ class MedicamentController extends Controller
             'unites.*.symbole'         => 'required|string|max:20',
             'unites.*.facteur'         => 'required|numeric|min:0.01',
             'unites.*.prix_achat'      => 'required|numeric|min:0',
-            'unites.*.prix_vente'      => 'required|numeric|min:0',
-        ]);
+            // Recette du 17/12/2026 : une vente à perte était acceptée sans contrôle
+            'unites.*.prix_vente'      => 'required|numeric|min:0|gte:unites.*.prix_achat',
+        ], ['unites.*.prix_vente.gte' => 'Le prix de vente ne peut pas être inférieur au prix d\'achat.']);
 
         $medicament = Medicament::create([
             'uuid'        => (string) \Illuminate\Support\Str::uuid(),
@@ -211,8 +212,9 @@ class MedicamentController extends Controller
             'unites.*.symbole'         => 'required|string|max:20',
             'unites.*.facteur'         => 'required|numeric|min:0.01',
             'unites.*.prix_achat'      => 'required|numeric|min:0',
-            'unites.*.prix_vente'      => 'required|numeric|min:0',
-        ]);
+            // Recette du 17/12/2026 : une vente à perte était acceptée sans contrôle
+            'unites.*.prix_vente'      => 'required|numeric|min:0|gte:unites.*.prix_achat',
+        ], ['unites.*.prix_vente.gte' => 'Le prix de vente ne peut pas être inférieur au prix d\'achat.']);
 
         // Le stock n'est pas modifiable ici (RG-08) : il évolue par réceptions, ventes et inventaires
         $medicament->update([

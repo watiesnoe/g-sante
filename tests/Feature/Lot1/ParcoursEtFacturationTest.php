@@ -53,12 +53,13 @@ it('facture au tarif en vigueur à la date de l\'acte et fige le prix des actes 
 it('ouvre le passage du patient et enregistre le mode de paiement à la création d\'un ticket (EF-03.01, EF-06.03)', function () {
     Fabrique::etablissement();
     $caissier = Fabrique::utilisateur(['tickets.create']);
+    $medecin = Fabrique::utilisateur(['consultations.create']);
     Fabrique::ouvrirCaisse($caissier);
     $prestation = Fabrique::prestation(3000);
     $patient = Fabrique::patient();
 
     $this->actingAs($caissier)->postJson(route('tickets.store'), [
-        'patient_id' => $patient->id, 'service_medical_id' => $prestation->service_medical_id, 'medecin_id' => $caissier->id,
+        'patient_id' => $patient->id, 'service_medical_id' => $prestation->service_medical_id, 'medecin_id' => $medecin->id,
         'mode_paiement' => 'mobile',
         'items' => [['prestation_id' => $prestation->id, 'prix_unitaire' => 1, 'quantite' => 1, 'remise' => 0, 'sous_total' => 1, 'service' => 'MG']],
     ])->assertOk();
@@ -71,7 +72,7 @@ it('ouvre le passage du patient et enregistre le mode de paiement à la créatio
 
     // Un mode non accepté par l'établissement est refusé
     $this->postJson(route('tickets.store'), [
-        'patient_id' => $patient->id, 'service_medical_id' => $prestation->service_medical_id, 'medecin_id' => $caissier->id,
+        'patient_id' => $patient->id, 'service_medical_id' => $prestation->service_medical_id, 'medecin_id' => $medecin->id,
         'mode_paiement' => 'bitcoin',
         'items' => [['prestation_id' => $prestation->id, 'prix_unitaire' => 1, 'quantite' => 1, 'remise' => 0, 'sous_total' => 1, 'service' => 'MG']],
     ])->assertJsonValidationErrors('mode_paiement');

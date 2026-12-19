@@ -17,7 +17,7 @@
                 <div class="block-content">
                     <form method="GET" action="{{ route('medecins.index') }}" class="mb-4">
                         <div class="input-group">
-                            <input type="text" class="form-control" name="search" placeholder="Rechercher un médecin..." value="{{ request('search') }}">
+                            <input type="text" class="form-control" name="search" placeholder="Rechercher un médecin..." value="{{ is_string(request('search')) ? request('search') : '' }}">
                             <button type="submit" class="btn btn-primary">
                                 <i class="fa fa-search"></i> Rechercher
                             </button>

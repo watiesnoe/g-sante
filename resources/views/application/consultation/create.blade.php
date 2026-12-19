@@ -800,6 +800,25 @@
             const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2500, timerProgressBar: true });
 
             const medicamentsList = @json($medicaments);
+
+            // Fiche du guide des médicaments (MSF) : lien ouvert dans un nouvel onglet,
+            // pour ne pas perdre la consultation en cours
+            const peutVoirFiche = @json(auth()->user()->can('referentiel.view'));
+            const urlFiche = @json(route('referentiel.show', '__FICHE__'));
+            function lienFiche(uuid, deconseille) {
+                if (!peutVoirFiche || !uuid) return '';
+                return `<a href="${urlFiche.replace('__FICHE__', encodeURIComponent(uuid))}" target="_blank" rel="noopener" class="lien-fiche small text-nowrap ${deconseille ? 'text-danger fw-bold' : ''}" title="Posologie, contre-indications et précautions (guide MSF)"><i class="fas fa-book-medical me-1"></i>${deconseille ? 'Fiche : déconseillé' : 'Fiche'}</a>`;
+            }
+            // Sous chaque médicament de l'ordonnance : lien vers sa fiche, mis à jour au changement
+            function majLiensFiches() {
+                $('#ordonnanceTable .selectMedicament').each(function() {
+                    let td = $(this).closest('td');
+                    td.find('.lien-fiche-bloc').remove();
+                    let med = medicamentsList.find(m => String(m.id) === String($(this).val()));
+                    let lien = med ? lienFiche(med.fiche_uuid, Number(med.fiche_deconseille) === 1) : '';
+                    if (lien) td.append(`<div class="lien-fiche-bloc mt-1">${lien}</div>`);
+                });
+            }
             const symptomeMaladieMap = @json($symptomeMaladieMap);
             const maladieSymptomesDetails = @json($maladieSymptomesDetails);
             const patientsInfos = @json(isset($patients) ? collect($patients)->mapWithKeys(fn($p) => [$p->id => ['age' => $p->age, 'genre' => $p->genre]]) : (object) []);
@@ -1200,6 +1219,7 @@
                                 <div>
                                     <span class="fw-bold">${escapeHtml(m.dci || m.nom)}</span> ${stock} ${oms}
                                     ${m.id && m.nom !== m.dci ? `<div class="text-muted">${escapeHtml(m.nom)}</div>` : ''}
+                                    ${m.fiche ? `<div>${lienFiche(m.fiche.uuid, false)}</div>` : ''}
                                 </div>
                                 <button type="button" class="btn btn-sm btn-outline-success py-0 btn-ajouter-option" data-index="${i}" ${m.id ? '' : 'disabled title="Absent du stock de l\'établissement"'}><i class="fas fa-plus"></i></button>
                             </div>
@@ -1410,6 +1430,7 @@
             // 6. ORDONNANCE — AJOUT MANUEL / CALCULS / SUPPRESSION
             // ═══════════════════════════════════════════════════════════
             function updateMedicamentOptions() {
+                majLiensFiches();
                 let selected = [];
                 $('.selectMedicament').each(function() {
                     if ($(this).val()) selected.push($(this).val());
@@ -1472,6 +1493,7 @@
                 calculateTotals();
             });
             $(document).on('change', '.selectMedicament', updateMedicamentOptions);
+            majLiensFiches(); // lignes déjà présentes (modification d'une consultation)
 
 
             // ═══════════════════════════════════════════════════════════

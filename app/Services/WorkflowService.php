@@ -25,8 +25,13 @@ class WorkflowService
     {
         if (!$this->autorisee($objet, $de, $vers)) {
             $l = fn($s) => $libelles[$s] ?? $s;
+            // Dire quoi faire : les étapes possibles depuis le statut actuel (recette du 17/12/2026)
+            $possibles = array_map(fn($s) => "« {$l($s)} »", $this->suivants($objet, $de));
+            $conseil = $possibles
+                ? ' Étape suivante possible : ' . implode(' ou ', $possibles) . '.'
+                : ' Aucune autre étape n\'est possible depuis ce statut.';
             throw ValidationException::withMessages([
-                'statut' => "Passage de « {$l($de)} » à « {$l($vers)} » non autorisé pour cet établissement.",
+                'statut' => "Impossible de passer de « {$l($de)} » à « {$l($vers)} » dans cet établissement." . $conseil,
             ]);
         }
     }

@@ -117,7 +117,7 @@ it('applique automatiquement une gratuité aux enfants de moins de 5 ans (EF-05.
 
     foreach ([$enfant, $adulte] as $p) {
         $this->actingAs($caissier)->postJson(route('tickets.store'), [
-            'patient_id' => $p->id, 'service_medical_id' => $acte->service_medical_id, 'medecin_id' => $caissier->id,
+            'patient_id' => $p->id, 'service_medical_id' => $acte->service_medical_id, 'medecin_id' => Fabrique::utilisateur(['consultations.create'])->id,
             'items' => [['prestation_id' => $acte->id, 'prix_unitaire' => 0, 'quantite' => 1, 'remise' => 0, 'sous_total' => 0, 'service' => 'MG']],
         ])->assertOk();
     }

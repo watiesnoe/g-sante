@@ -287,7 +287,8 @@ class PermissionRoleSeeder extends Seeder
             'infectiologie.view', 'infectiologie.pathologies', 'infectiologie.pathogenes',
             'infectiologie.protocoles', 'infectiologie.antibiotiques',
             'infectiologie.aide_prescription', 'infectiologie.suivi',
-            'stock.view', 'stock.medicaments',
+            // Le médecin prescrit : il voit le stock mais ne crée pas de fiche médicament
+            'stock.view',
         ]);
         $this->command->info('✅ medecin → permissions configurées');
 
@@ -341,6 +342,8 @@ class PermissionRoleSeeder extends Seeder
             'referentiel.view', 'referentiel.valider', 'syntheses.view', 'syntheses.rediger',
             'achats.demander', 'stock.servir', 'stock.besoins',
             'dashboard.view',
+            // Liste limitée aux patients qui ont une ordonnance en cours ; gardes, pas l'emploi du temps des médecins
+            'patients.view', 'rh.gardes.view',
             'stock.view', 'stock.medicaments', 'stock.fournisseurs',
             'stock.commandes', 'stock.receptions', 'stock.unites', 'stock.inventaire',
             'fournisseurs.view', 'fournisseurs.create', 'fournisseurs.edit',
@@ -357,7 +360,8 @@ class PermissionRoleSeeder extends Seeder
         );
         $laborantin->syncPermissions([
             'dashboard.view',
-            'patients.view', 'patients.search',
+            // Liste limitée aux patients qui ont un examen en cours ; gardes, pas l'emploi du temps des médecins
+            'patients.view', 'patients.search', 'rh.gardes.view',
             'examens.view', 'examens.edit', 'examens.results', 'examens.valider',
         ]);
         $this->command->info('✅ laborantin → permissions configurées');

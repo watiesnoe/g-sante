@@ -69,7 +69,7 @@ it('ventile recettes et dépenses par service dans le rapport (EF-12.02)', funct
     Fabrique::ouvrirCaisse($caissier);
     $acte = Fabrique::prestation(4000);
     $this->actingAs($caissier)->postJson(route('tickets.store'), [
-        'patient_id' => Fabrique::patient()->id, 'service_medical_id' => $acte->service_medical_id, 'medecin_id' => $caissier->id,
+        'patient_id' => Fabrique::patient()->id, 'service_medical_id' => $acte->service_medical_id, 'medecin_id' => Fabrique::utilisateur(['consultations.create'])->id,
         'items' => [['prestation_id' => $acte->id, 'prix_unitaire' => 0, 'quantite' => 1, 'remise' => 0, 'sous_total' => 0, 'service' => 'MG']],
     ])->assertOk();
 

@@ -16,7 +16,8 @@ class PatientController extends Controller
 
         if ($request->ajax()) {
             $year = session('exercice_year', date('Y'));
-            $patients = Patient::forUserStructure(Auth::user())
+            // Portée selon le métier : secrétariat tous, soignants leurs patients, pharmacie et labo en cours
+            $patients = Patient::visiblesDansListe(Auth::user())
                 ->select(['patients.id', 'patients.uuid', 'patients.numero_dossier', 'patients.nom', 'patients.prenom', 'patients.genre', 'patients.telephone', 'patients.created_at'])
                 ->whereYear('patients.created_at', $year);
 
@@ -27,7 +28,8 @@ class PatientController extends Controller
                     $user = Auth::user();
                     $html = '';
 
-                    if ($user->can('patients.view') || $user->can('patients.dossier')) {
+                    // Le dossier médical est réservé aux soignants (patients.dossier) : pas de bouton menant à un refus
+                    if ($user->can('patients.dossier')) {
                         $html .= '<a href="'.route('patients.show', $patient).'" class="btn btn-sm btn-outline-primary" title="Voir"><i class="fa fa-eye"></i></a>';
                     }
                     if ($user->can('patients.edit')) {
@@ -65,7 +67,7 @@ class PatientController extends Controller
             'prenom'           => 'required|string|max:255',
             'genre'            => 'required|in:M,F',
             // Téléphone partageable (famille) ; ethnie facultative : donnée sensible sans finalité médicale
-            'telephone'        => 'required|string|max:20',
+            'telephone'        => ['required', 'string', 'max:20', 'regex:' . Patient::FORMAT_TELEPHONE],
             'ethnie'           => 'nullable|string|max:255',
             'age'              => 'required|integer|min:0|max:130',
             'assurance_id'     => 'nullable|existe:assurances,id',
@@ -77,6 +79,7 @@ class PatientController extends Controller
             'provenance'       => [\Illuminate\Validation\Rule::requiredIf(fn() => \App\Models\Etablissement::courant()->parametre('patient.provenance')), 'nullable', \Illuminate\Validation\Rule::in(array_keys(Patient::PROVENANCES))],
             'cscom_origine'    => 'nullable|required_if:provenance,cscom|string|max:255',
         ], ['cscom_origine.required_if' => 'Indiquez le CSCom qui a référé le patient.']);
+        $validated = self::ageDepuisNaissance($validated);
 
         // EF-02.02 : signaler les doublons probables avant de créer le dossier
         if (!$request->boolean('confirmer_doublon')) {
@@ -102,7 +105,11 @@ class PatientController extends Controller
     {
         abort_unless(Auth::user()->can('patients.search'), 403, 'Accès non autorisé : vous n\'avez pas la permission de rechercher un patient.');
 
-        $query = Patient::forUserStructure(Auth::user())->where(function($q) use ($request) {
+        // Recherche d'identification (accueil, ticket, rendez-vous, urgences, maternité…) :
+        // tous les patients de l'établissement, sinon un patient tout juste enregistré, ou
+        // suivi par un autre service, est introuvable (recette du 17/12/2026). Seuls des
+        // champs d'identité sont renvoyés ; le dossier médical reste filtré par structure (show).
+        $query = Patient::query()->where(function($q) use ($request) {
             $q->where('nom', 'like', '%'.$request->q.'%')
               ->orWhere('prenom', 'like', '%'.$request->q.'%')
               ->orWhere('telephone', 'like', '%'.$request->q.'%')
@@ -175,7 +182,7 @@ public function update(Request $request, Patient $patient)
         'nom' => 'required|string|max:255',
         'prenom' => 'required|string|max:255',
         'genre' => 'required|in:M,F',
-        'telephone' => 'required|string|max:20',
+        'telephone' => ['required', 'string', 'max:20', 'regex:' . Patient::FORMAT_TELEPHONE],
         'ethnie' => 'nullable|string|max:255',
         'age' => 'required|integer|min:0|max:130',
         'assurance_id' => 'nullable|existe:assurances,id',
@@ -187,6 +194,7 @@ public function update(Request $request, Patient $patient)
         'provenance' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(Patient::PROVENANCES))],
         'cscom_origine' => 'nullable|required_if:provenance,cscom|string|max:255',
     ]);
+    $validated = self::ageDepuisNaissance($validated);
 
     // Mise à jour en base de données
     $patient->update($validated);
@@ -235,5 +243,18 @@ public function update(Request $request, Patient $patient)
             ->setPaper('a4', 'portrait');
 
         return $pdf->download("dossier_{$patient->nom}_{$patient->prenom}.pdf");
+    }
+
+    /**
+     * Date de naissance connue : l'âge en est déduit (recette du 17/12/2026 : « 30 ans »
+     * était accepté pour un patient né en 1950). Sans date, l'âge saisi (souvent estimé) reste.
+     */
+    private static function ageDepuisNaissance(array $validated): array
+    {
+        if (!empty($validated['date_naissance'])) {
+            $validated['age'] = \Carbon\Carbon::parse($validated['date_naissance'])->age;
+        }
+
+        return $validated;
     }
 }

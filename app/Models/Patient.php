@@ -15,6 +15,12 @@ class Patient extends Model {
 
     protected $casts = ['date_naissance' => 'date'];
 
+    /**
+     * Téléphone : chiffres, avec indicatif « + » et séparateurs (espace, point, tiret,
+     * parenthèses) facultatifs ; au moins 8 chiffres (numéros maliens). « abc » est refusé.
+     */
+    public const FORMAT_TELEPHONE = '/^\+?(?:[\s.\-()]*\d){8,15}[\s.\-()]*$/';
+
     public const PROVENANCES = [
         'domicile'   => 'Domicile',
         'cscom'      => 'Référé par un CSCom',
@@ -90,6 +96,44 @@ class Patient extends Model {
      * Seuls le super admin et l'admin peuvent voir tous les patients.
      * Les médecins ne voient que les patients liés à leur structure (service/médecin).
      */
+    /** Statuts d'un examen encore à traiter par le laboratoire. */
+    public const EXAMENS_EN_COURS = ['demande', 'preleve', 'planifie', 'realise', 'saisi'];
+
+    /**
+     * Liste administrative /patients, selon le métier (décision du 18/12/2026) :
+     * - soignant (accès au dossier médical) : ses patients et ceux de son service ;
+     * - accueil / secrétariat (crée les patients, sans dossier médical) : tous les
+     *   patients de l'établissement ;
+     * - pharmacie et laboratoire : seulement les patients qui ont une ordonnance
+     *   non soldée ou un examen en cours.
+     */
+    public function scopeVisiblesDansListe($query, $user = null)
+    {
+        $user = $user ?? auth()->user();
+        if (!$user || $user->hasRole(['super_admin', 'superadmin', 'admin'])) {
+            return $query;
+        }
+        if ($user->can('patients.dossier')) {
+            return $query->forUserStructure($user);
+        }
+        if ($user->can('patients.create') || $user->can('accueil.create')) {
+            return $query;
+        }
+
+        $pharmacie = $user->can('ordonnances.payer');
+        $laboratoire = $user->can('examens.results');
+
+        return $query->where(function ($q) use ($pharmacie, $laboratoire) {
+            $q->whereRaw('1 = 0'); // aucun patient sans ordonnance ni examen en cours
+            if ($pharmacie) {
+                $q->orWhereHas('ordonnances', fn($o) => $o->where('statutordo', '!=', 'paye'));
+            }
+            if ($laboratoire) {
+                $q->orWhereHas('examens', fn($e) => $e->whereIn('prescriptions_examens.statut', self::EXAMENS_EN_COURS));
+            }
+        });
+    }
+
     public function scopeForUserStructure($query, $user = null)
     {
         $user = $user ?? auth()->user();

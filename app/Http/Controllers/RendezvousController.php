@@ -138,15 +138,21 @@ class RendezvousController extends Controller
         }
         // ────────────────────────────────────────────────────────────────
 
+        // 🔒 Patient et médecin de l'établissement courant, et le médecin doit être médecin
+        // (recette du 17/12/2026 : un patient d'un autre établissement, une secrétaire ou un
+        // identifiant inexistant étaient acceptés, ce dernier en erreur 500)
+        $request->merge(['patient_id' => $patientId, 'medecin_id' => $medecinId]);
         $request->validate([
+            'patient_id'      => 'required|existe:patients,id',
+            'medecin_id'      => ['bail', 'required', 'existe:users,id', \App\Validation\PeutConsulter::medecin()],
             'consultation_id' => 'nullable|existe:consultations,id',
-            'date_heure'      => 'required|date|after_or_equal:today', // 🔒 pas de rendez-vous dans le passé
+            'date_heure'      => ['required', 'date', $this->pasDansLePasse()],
             'motif'           => 'nullable|string|max:255',
+        ], [
+            'patient_id.required' => 'Choisissez le patient du rendez-vous.',
+            'medecin_id.required' => 'Choisissez le médecin du rendez-vous.',
         ]);
-
-        // Valider que patient et médecin ont bien été résolus
-        abort_if(empty($patientId), 422, 'Patient introuvable.');
-        abort_if(empty($medecinId), 422, 'Médecin introuvable.');
+        $this->exigerCreneauLibre($medecinId, $request->date_heure, $request->id);
 
         $data = [
             'patient_id'      => $patientId,
@@ -332,12 +338,18 @@ class RendezvousController extends Controller
         abort_if($rendezvous->statut === 'realise', 403, 'Ce rendez-vous a déjà été réalisé : il ne peut plus être modifié.');
 
         // 1. AJOUT de 'medecin_id' et 'statut' dans la validation
+        // L'heure n'est contrôlée que si elle change : un rendez-vous passé doit pouvoir être marqué absent
+        $dateChangee = !$request->filled('date_heure')
+            || !\Carbon\Carbon::parse($request->date_heure)->equalTo($rendezvous->date_heure);
         $request->validate([
-            'date_heure' => 'required|date|after_or_equal:today', // 🔒 pas de rendez-vous dans le passé
+            'date_heure' => array_merge(['required', 'date'], $dateChangee ? [$this->pasDansLePasse()] : []),
             'motif'      => 'nullable|string|max:255',
-            'medecin_id' => 'required|existe:users,id', // s'adapte à votre table des médecins/utilisateurs
+            'medecin_id' => ['bail', 'required', 'existe:users,id', \App\Validation\PeutConsulter::medecin()],
             'statut'     => 'required|in:prevu,en_attente,realise,absent,annule',
         ]);
+        if (!in_array($request->statut, self::STATUTS_LIBERES, true)) {
+            $this->exigerCreneauLibre($request->medecin_id, $request->date_heure, $rendezvous->id);
+        }
 
         // 2. Prise en compte de toutes les modifications
         $rendezvous->update([
@@ -350,6 +362,41 @@ class RendezvousController extends Controller
         // 3. CORRECTION : Redirection web classique plutôt qu'un retour JSON
         return redirect()->route('rendezvous.index')
             ->with('success', 'Le rendez-vous a été modifié avec succès.');
+    }
+
+    /** Un rendez-vous annulé ou manqué libère le créneau du médecin. */
+    private const STATUTS_LIBERES = ['annule', 'absent'];
+
+    /** Écart minimal entre deux rendez-vous du même médecin. */
+    private const ECART_MINUTES = 15;
+
+    /** Pas de rendez-vous à une heure déjà passée (quelques minutes de tolérance pour la saisie). */
+    private function pasDansLePasse(): \Closure
+    {
+        return function ($attribut, $valeur, $echec) {
+            if (strtotime((string) $valeur) !== false && \Carbon\Carbon::parse($valeur)->lt(now()->subMinutes(5))) {
+                $echec('Ce rendez-vous est dans le passé : choisissez une date et une heure à venir.');
+            }
+        };
+    }
+
+    /** Refuse un second rendez-vous chez le même médecin sur le même créneau (recette du 17/12/2026). */
+    private function exigerCreneauLibre($medecinId, $dateHeure, $ignorerId = null): void
+    {
+        $debut = \Carbon\Carbon::parse($dateHeure);
+        $conflit = RendezVous::with('patient')
+            ->where('medecin_id', $medecinId)
+            ->whereNotIn('statut', self::STATUTS_LIBERES)
+            ->when($ignorerId, fn($q) => $q->where('id', '!=', $ignorerId))
+            ->whereBetween('date_heure', [$debut->copy()->subMinutes(self::ECART_MINUTES - 1), $debut->copy()->addMinutes(self::ECART_MINUTES - 1)])
+            ->first();
+
+        if ($conflit) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'date_heure' => 'Ce médecin a déjà un rendez-vous à ' . \Carbon\Carbon::parse($conflit->date_heure)->format('H:i')
+                    . ' ce jour-là : laissez au moins ' . self::ECART_MINUTES . ' minutes entre deux rendez-vous.',
+            ]);
+        }
     }
 
     public function destroy(RendezVous $rendezvous)

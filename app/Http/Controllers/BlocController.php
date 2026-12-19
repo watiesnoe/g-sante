@@ -27,7 +27,11 @@ class BlocController extends Controller
             'jour'          => $jour,
             'interventions' => Intervention::with(['patient', 'salle', 'chirurgien'])->whereDate('debut_prevu', $jour)->orderBy('debut_prevu')->get(),
             'salles'        => Salle::whereIn('type', Salle::TYPES_BLOC)->orderBy('nom')->get(),
-            'chirurgiens'   => User::deLEtablissement()->where('statut', 'actif')->orderBy('name')->get(['id', 'name']),
+            // Chirurgien : un compte qui peut consulter (médecin, ou rôle personnalisé équivalent)
+            'chirurgiens'   => User::deLEtablissement()->where('statut', 'actif')->orderBy('name')->get()
+                ->filter(fn($u) => $u->can('consultations.create'))->values(),
+            // Anesthésie : médecin ou infirmier anesthésiste, donc tout le personnel actif
+            'anesthesistes' => User::deLEtablissement()->where('statut', 'actif')->orderBy('name')->get(['id', 'name']),
             'prestations'   => Prestation::orderBy('nom')->get(['id', 'nom']),
         ]);
     }
@@ -41,9 +45,9 @@ class BlocController extends Controller
             'prestation_id'    => 'nullable|existe:prestations,id',
             'libelle'          => 'required|string|max:255',
             'urgence'          => 'required|in:programmee,urgente',
-            'debut_prevu'      => 'required|date',
+            'debut_prevu'      => 'required|date|after_or_equal:today', // pas d'intervention programmée dans le passé
             'duree_prevue_min' => 'required|integer|min:10|max:1440',
-            'chirurgien_id'    => 'required|existe:users,id',
+            'chirurgien_id'    => ['bail', 'required', 'existe:users,id', \App\Validation\PeutConsulter::medecin()],
             'anesthesiste_id'  => 'nullable|existe:users,id|different:chirurgien_id',
             'type_anesthesie'  => 'nullable|string|max:30',
         ]);

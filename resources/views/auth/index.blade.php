@@ -148,8 +148,10 @@
                             }
                         },
                         error: function(xhr) {
-                            console.log(xhr.responseText);
-                            Swal.fire('Erreur', 'Une erreur est survenue.', 'error');
+                            // Message du serveur (refus, limite de la formule, statut invalide) plutôt qu'un texte générique
+                            var json = xhr.responseJSON || {};
+                            var erreurs = json.errors ? Object.values(json.errors).flat() : [];
+                            Swal.fire('Erreur', erreurs[0] || json.message || 'Une erreur est survenue.', 'error');
                         }
                     });
                 }
