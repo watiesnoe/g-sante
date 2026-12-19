@@ -35,5 +35,8 @@ abstract class TestCase extends BaseTestCase
         // Désactiver la vérification CSRF dans tous les tests
         // pour éviter les erreurs 419 sur PATCH/PUT/DELETE
         $this->withoutMiddleware(VerifyCsrfToken::class);
+
+        // Ne pas exiger public/build/manifest.json (assets Vite non compilés en CI)
+        $this->withoutVite();
     }
 }
