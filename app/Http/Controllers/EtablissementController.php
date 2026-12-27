@@ -42,7 +42,15 @@ class EtablissementController extends Controller
             'email'     => 'nullable|email|max:255',
             'site_web'  => 'nullable|string|max:255',
             'logo'      => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
+            // Aire de santé : CSCOM seulement
+            'aire'                  => 'nullable|array',
+            'aire.commune'          => 'nullable|string|max:255',
+            'aire.population'       => 'nullable|integer|min:0|max:4000000000',
+            'aire.annee_population' => 'nullable|integer|min:1990|max:' . (now()->year + 1),
+            'aire.villages'         => 'nullable|string|max:10000',
         ]);
+        $aire = $validated['aire'] ?? null;
+        unset($validated['aire']);
 
         $etablissement = Etablissement::courant();
         if ($request->hasFile('logo')) {
@@ -53,6 +61,9 @@ class EtablissementController extends Controller
             unset($validated['logo']);
         }
         $etablissement->fill($validated + ['configure' => true])->save();
+        if ($etablissement->estCscom() && $aire !== null) {
+            $etablissement->aireSante()->updateOrCreate([], $aire);
+        }
 
         return redirect()->route('etablissement.edit')->with('success', 'Informations de l\'établissement enregistrées.');
     }

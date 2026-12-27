@@ -28,6 +28,8 @@ class EtablissementsDemoSeeder extends Seeder
         'clinique' => ['admin' => 1, 'medecin' => 2, 'secretaire' => 1, 'infirmier' => 2, 'pharmacien' => 1, 'laborantin' => 1, 'comptable' => 1],
         'csref'    => ['admin' => 1, 'medecin' => 2, 'sage_femme' => 2, 'infirmier' => 2, 'secretaire' => 1, 'pharmacien' => 1, 'gestionnaire_stock' => 1, 'laborantin' => 1, 'comptable' => 1],
         'hopital'  => ['admin' => 1, 'medecin' => 3, 'sage_femme' => 1, 'infirmier' => 3, 'secretaire' => 2, 'pharmacien' => 1, 'gestionnaire_stock' => 1, 'laborantin' => 1, 'comptable' => 1],
+        // Rôles de l'ASACO (président, trésorier…) : ajoutés avec le module ASACO
+        'cscom'    => ['admin' => 1, 'medecin' => 1, 'sage_femme' => 1, 'infirmier' => 1, 'gestionnaire_stock' => 1, 'comptable' => 1],
     ];
 
     /** Services médicaux de départ par structure. */
@@ -36,6 +38,7 @@ class EtablissementsDemoSeeder extends Seeder
         'clinique' => ['Médecine générale', 'Pédiatrie', 'Gynécologie'],
         'csref'    => ['Médecine générale', 'Maternité', 'Pédiatrie', 'Chirurgie'],
         'hopital'  => ['Urgences', 'Médecine interne', 'Pédiatrie', 'Gynécologie-obstétrique', 'Chirurgie', 'Bloc opératoire'],
+        'cscom'    => ['Médecine générale', 'Maternité'],
     ];
 
     private const ETABLISSEMENTS = [
@@ -43,6 +46,8 @@ class EtablissementsDemoSeeder extends Seeder
         ['nom' => 'HOPITAL NIANNAKORO FOMBA',   'type' => 'hopital',  'code' => 'HNF',     'domaine' => 'hopital-nf.ml'],
         ['nom' => 'CLINIQUE AMITIE',            'type' => 'clinique', 'code' => 'AMITIE',  'domaine' => 'clinique-amitie.ml'],
         ['nom' => 'CSREF FAMORY DOUMBIA',       'type' => 'csref',    'code' => 'CSREFFD', 'domaine' => 'csref-fd.ml'],
+        // Établissement fictif
+        ['nom' => 'CSCOM DJIGUIYA',             'type' => 'cscom',    'code' => 'CSCOMDJ', 'domaine' => 'cscom-djiguiya.ml'],
     ];
 
     private const LIBELLES = [
@@ -68,6 +73,25 @@ class EtablissementsDemoSeeder extends Seeder
                     ServiceMedical::firstOrCreate(['nom' => $nomService]);
                 }
                 $serviceParDefaut = ServiceMedical::orderBy('id')->value('id');
+
+                if ($etablissement->estCscom()) {
+                    $etablissement->aireSante()->firstOrCreate([], [
+                        'commune' => 'Commune fictive de démonstration', 'population' => 18500, 'annee_population' => (int) now()->year,
+                        'villages' => "Djiguiya-centre\nKoulouba\nSirakoro",
+                    ]);
+                    // Deux caisses : l'accueil encaisse les prestations, le dépôt les médicaments
+                    foreach (['Caisse de l\'accueil' => 'Prestations', 'Caisse du dépôt' => 'Médicaments'] as $nomCaisse => $compte) {
+                        $guichet = \App\Models\Guichet::firstOrCreate(['nom' => $nomCaisse], ['actif' => true]);
+                        $guichet->comptes()->syncWithoutDetaching(\App\Models\CompteCaisse::where('libelle', $compte)->pluck('id'));
+                    }
+                    // Comptes bancaires fictifs : un par compte de caisse
+                    foreach (['Prestations' => '000101-PRE', 'Médicaments' => '000102-MED'] as $compte => $numero) {
+                        \App\Models\CompteBancaire::firstOrCreate(
+                            ['banque' => 'Banque de démonstration', 'numero' => $numero],
+                            ['compte_caisse_id' => \App\Models\CompteCaisse::where('libelle', $compte)->value('id'), 'intitule' => 'ASACO — '.$compte, 'actif' => true]
+                        );
+                    }
+                }
 
                 $comptes = 0;
                 foreach (self::PERSONNEL[$donnees['type']] as $role => $nombre) {

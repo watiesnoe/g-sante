@@ -82,6 +82,36 @@
                         </div>
                     </div>
 
+                    @if($etablissement->estCscom())
+                        @php($aire = $etablissement->aireSante)
+                        <div class="block block-rounded">
+                            <div class="block-header block-header-default">
+                                <h3 class="block-title">2. Aire de santé</h3>
+                            </div>
+                            <div class="block-content pb-3">
+                                <p class="text-muted small">La population de l'aire sert au calcul des taux de couverture (CPN, vaccination, accouchements) et au microplan.</p>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Commune</label>
+                                        <input type="text" name="aire[commune]" class="form-control @error('aire.commune') is-invalid @enderror" value="{{ old('aire.commune', $aire?->commune) }}" maxlength="255">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Population de l'aire</label>
+                                        <input type="number" name="aire[population]" min="0" max="4000000000" class="form-control @error('aire.population') is-invalid @enderror" value="{{ old('aire.population', $aire?->population) }}">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Année de référence</label>
+                                        <input type="number" name="aire[annee_population]" min="1990" max="{{ now()->year + 1 }}" class="form-control @error('aire.annee_population') is-invalid @enderror" value="{{ old('aire.annee_population', $aire?->annee_population) }}" placeholder="{{ now()->year }}">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Villages et quartiers couverts <span class="text-muted small">(un par ligne)</span></label>
+                                        <textarea name="aire[villages]" rows="4" class="form-control @error('aire.villages') is-invalid @enderror">{{ old('aire.villages', $aire?->villages) }}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="alert alert-light border small">
                         <i class="fa fa-info-circle me-1"></i> Le type d'établissement, les modules, les règles de fonctionnement et le serveur en ligne sont gérés par l'administrateur de la plateforme.
                         @can('etablissements.gerer')

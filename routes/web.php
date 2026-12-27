@@ -92,6 +92,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/parametre/guichets', [\App\Http\Controllers\GuichetController::class, 'index'])->name('guichets.index');
     Route::post('/parametre/guichets', [\App\Http\Controllers\GuichetController::class, 'store'])->name('guichets.store');
     Route::post('/parametre/guichets/{guichet}/basculer', [\App\Http\Controllers\GuichetController::class, 'basculer'])->name('guichets.basculer');
+    Route::post('/parametre/guichets/{guichet}/comptes', [\App\Http\Controllers\GuichetController::class, 'comptesGuichet'])->name('guichets.comptes');
+    Route::post('/parametre/comptes', [\App\Http\Controllers\GuichetController::class, 'storeCompte'])->name('guichets.comptes.store');
+    Route::post('/parametre/comptes/{compte}/basculer', [\App\Http\Controllers\GuichetController::class, 'basculerCompte'])->name('guichets.comptes.basculer');
+    Route::post('/parametre/comptes/affectations', [\App\Http\Controllers\GuichetController::class, 'affectations'])->name('guichets.affectations');
+    Route::post('/parametre/comptes-bancaires', [\App\Http\Controllers\GuichetController::class, 'storeCompteBancaire'])->name('guichets.banques.store');
+    Route::post('/parametre/comptes-bancaires/{compteBancaire}/basculer', [\App\Http\Controllers\GuichetController::class, 'basculerCompteBancaire'])->name('guichets.banques.basculer');
     Route::get('/achats/demandes', [\App\Http\Controllers\DemandeAchatController::class, 'index'])->name('achats.index');
     Route::post('/achats/demandes', [\App\Http\Controllers\DemandeAchatController::class, 'store'])->name('achats.store');
     Route::post('/achats/demandes/{demande}/{action}', [\App\Http\Controllers\DemandeAchatController::class, 'action'])->name('achats.action')
@@ -321,6 +327,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/caisse/ouvrir', [\App\Http\Controllers\CaisseController::class, 'storeOpen'])->name('caisse.storeOpen');
     Route::get('/caisse/cloturer', [\App\Http\Controllers\CaisseController::class, 'close'])->name('caisse.close');
     Route::post('/caisse/cloturer', [\App\Http\Controllers\CaisseController::class, 'storeClose'])->name('caisse.storeClose');
+    Route::get('/caisse/depots', [\App\Http\Controllers\DepotBanqueController::class, 'index'])->name('depots.index');
+    Route::post('/caisse/depots', [\App\Http\Controllers\DepotBanqueController::class, 'store'])->name('depots.store')->middleware('caisse.ouverte');
+    Route::post('/caisse/depots/{depot}/confirmer', [\App\Http\Controllers\DepotBanqueController::class, 'confirmer'])->name('depots.confirmer');
+    Route::post('/caisse/depots/{depot}/annuler', [\App\Http\Controllers\DepotBanqueController::class, 'annuler'])->name('depots.annuler')->middleware('caisse.ouverte');
+    Route::get('/caisse/depots/{depot}/bordereau', [\App\Http\Controllers\DepotBanqueController::class, 'bordereau'])->name('depots.bordereau');
+    Route::get('/caisse/livre', [\App\Http\Controllers\LivreCaisseController::class, 'index'])->name('caisse.livre');
+    Route::post('/caisse/livre/{compte}/cloturer', [\App\Http\Controllers\LivreCaisseController::class, 'cloturer'])->name('caisse.livre.cloturer');
     Route::get('/caisse/consolidation', [\App\Http\Controllers\CaisseController::class, 'consolidation'])->name('caisse.consolidation');
     Route::post('/caisse/{session}/valider', [\App\Http\Controllers\CaisseController::class, 'valider'])->name('caisse.valider');
     Route::get('/caisse/mouvement/{mouvement}', [\App\Http\Controllers\CaisseController::class, 'showMouvement'])->name('caisse.mouvement.show');

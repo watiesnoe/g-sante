@@ -68,53 +68,53 @@ class Etablissement extends Model
     public const PARAMETRES = [
         'caisse.validation_cloture' => [
             'label'   => 'Faire valider chaque clôture de caisse par un responsable',
-            'defauts' => ['cabinet' => false, 'clinique' => true, 'csref' => true, 'hopital' => true],
+            'defauts' => ['cabinet' => false, 'clinique' => true, 'csref' => true, 'cscom' => true, 'hopital' => true],
         ],
         'securite.separation_taches' => [
             'label'   => 'Séparation des tâches : on ne valide ni n\'annule ses propres opérations',
-            'defauts' => ['cabinet' => false, 'clinique' => true, 'csref' => true, 'hopital' => true],
+            'defauts' => ['cabinet' => false, 'clinique' => true, 'csref' => true, 'cscom' => true, 'hopital' => true],
         ],
         'paiement.bloquant_urgence' => [
             'label'   => 'Le paiement peut bloquer la prise en charge d\'une urgence',
-            'defauts' => ['cabinet' => false, 'clinique' => false, 'csref' => false, 'hopital' => false],
+            'defauts' => ['cabinet' => false, 'clinique' => false, 'csref' => false, 'cscom' => false, 'hopital' => false],
             'fixe'    => true,
         ],
         'caisse.multi_guichets' => [
             'label'   => 'Plusieurs guichets de caisse (chaque session est ouverte sur un guichet)',
-            'defauts' => ['cabinet' => false, 'clinique' => true, 'csref' => true, 'hopital' => true],
+            'defauts' => ['cabinet' => false, 'clinique' => true, 'csref' => true, 'cscom' => true, 'hopital' => true],
         ],
         'hospitalisation.niveaux' => [
             'label'   => 'Organisation des lits',
             'type'    => 'choix',
             'choix'   => ['chambre_lit' => 'Chambre → lit', 'salle_lit' => 'Salle → lit', 'service_unite_chambre_lit' => 'Service → unité → chambre → lit'],
-            'defauts' => ['cabinet' => 'chambre_lit', 'clinique' => 'chambre_lit', 'csref' => 'salle_lit', 'hopital' => 'service_unite_chambre_lit'],
+            'defauts' => ['cabinet' => 'chambre_lit', 'clinique' => 'chambre_lit', 'csref' => 'salle_lit', 'cscom' => 'salle_lit', 'hopital' => 'service_unite_chambre_lit'],
         ],
         'stock.multi_magasins' => [
             'label'   => 'Plusieurs magasins (pharmacie centrale et dépôts)',
-            'defauts' => ['cabinet' => false, 'clinique' => false, 'csref' => true, 'hopital' => true],
+            'defauts' => ['cabinet' => false, 'clinique' => false, 'csref' => true, 'cscom' => false, 'hopital' => true],
         ],
         'finance.blocage_depassement' => [
             'label'   => 'Bloquer la validation d\'une dépense qui dépasse sa ligne budgétaire (sinon simple alerte)',
-            'defauts' => ['cabinet' => false, 'clinique' => false, 'csref' => true, 'hopital' => true],
+            'defauts' => ['cabinet' => false, 'clinique' => false, 'csref' => true, 'cscom' => true, 'hopital' => true],
         ],
         'dhis2.org_unit' => [
             'label'   => 'Identifiant DHIS2 de l\'établissement (orgUnit, fourni par le district)',
             'type'    => 'texte',
-            'defauts' => ['cabinet' => '', 'clinique' => '', 'csref' => '', 'hopital' => ''],
+            'defauts' => ['cabinet' => '', 'clinique' => '', 'csref' => '', 'cscom' => true, 'hopital' => ''],
         ],
         'circuit.triage_actif' => [
             'label'   => 'Triage des patients à l\'arrivée (niveau de priorité)',
-            'defauts' => ['cabinet' => false, 'clinique' => false, 'csref' => true, 'hopital' => true],
+            'defauts' => ['cabinet' => false, 'clinique' => false, 'csref' => true, 'cscom' => false, 'hopital' => true],
         ],
         'paiement.moment' => [
             'label'   => 'Moment du paiement de la consultation',
             'type'    => 'choix',
             'choix'   => ['avant' => 'Avant la consultation (ticket)', 'apres' => 'Après la consultation'],
-            'defauts' => ['cabinet' => 'apres', 'clinique' => 'avant', 'csref' => 'avant', 'hopital' => 'avant'],
+            'defauts' => ['cabinet' => 'apres', 'clinique' => 'avant', 'csref' => 'avant', 'cscom' => 'avant', 'hopital' => 'avant'],
         ],
         'patient.provenance' => [
             'label'   => 'Demander la provenance du patient et le CSCom d\'origine',
-            'defauts' => ['cabinet' => false, 'clinique' => false, 'csref' => true, 'hopital' => true],
+            'defauts' => ['cabinet' => false, 'clinique' => false, 'csref' => true, 'cscom' => false, 'hopital' => true],
         ],
         'caisse.modes' => [
             'label'   => 'Modes de paiement acceptés',
@@ -124,66 +124,67 @@ class Etablissement extends Model
                 'cabinet'  => ['especes', 'mobile'],
                 'clinique' => ['especes', 'mobile', 'cheque', 'virement', 'carte', 'prise_en_charge'],
                 'csref'    => ['especes', 'mobile', 'prise_en_charge'],
+                'cscom'    => ['especes', 'mobile', 'prise_en_charge'],
                 'hopital'  => ['especes', 'mobile', 'cheque', 'virement', 'carte', 'prise_en_charge'],
             ],
         ],
         'numerotation.format' => [
             'label'   => 'Format des numéros ({CODE} établissement, {TYPE} document, {AAAA} année, {NUM} compteur)',
             'type'    => 'texte',
-            'defauts' => ['cabinet' => '{CODE}-{TYPE}{AAAA}-{NUM}', 'clinique' => '{CODE}-{TYPE}{AAAA}-{NUM}', 'csref' => '{CODE}-{TYPE}{AAAA}-{NUM}', 'hopital' => '{CODE}-{TYPE}{AAAA}-{NUM}'],
+            'defauts' => ['cabinet' => '{CODE}-{TYPE}{AAAA}-{NUM}', 'clinique' => '{CODE}-{TYPE}{AAAA}-{NUM}', 'csref' => '{CODE}-{TYPE}{AAAA}-{NUM}', 'cscom' => '{CODE}-{TYPE}{AAAA}-{NUM}', 'hopital' => '{CODE}-{TYPE}{AAAA}-{NUM}'],
         ],
         'stock.alerte_peremption_jours' => [
             'label'   => 'Alerte de péremption : nombre de jours avant la date',
             'type'    => 'nombre',
-            'defauts' => ['cabinet' => 90, 'clinique' => 90, 'csref' => 90, 'hopital' => 90],
+            'defauts' => ['cabinet' => 90, 'clinique' => 90, 'csref' => 90, 'cscom' => 90, 'hopital' => 90],
         ],
         'stock.besoins_periode_mois' => [
             'label'   => 'Besoins : nombre de mois de consommation pris pour la CMM',
             'type'    => 'nombre',
-            'defauts' => ['cabinet' => 3, 'clinique' => 3, 'csref' => 3, 'hopital' => 3],
+            'defauts' => ['cabinet' => 3, 'clinique' => 3, 'csref' => 3, 'cscom' => 3, 'hopital' => 3],
         ],
         'stock.besoins_delai_mois' => [
             'label'   => 'Besoins : délai de livraison du fournisseur (mois)',
             'type'    => 'nombre',
-            'defauts' => ['cabinet' => 1, 'clinique' => 1, 'csref' => 1, 'hopital' => 1],
+            'defauts' => ['cabinet' => 1, 'clinique' => 1, 'csref' => 1, 'cscom' => 1, 'hopital' => 1],
         ],
         'stock.besoins_couverture_mois' => [
             'label'   => 'Besoins : période couverte par une commande (mois)',
             'type'    => 'nombre',
-            'defauts' => ['cabinet' => 1, 'clinique' => 2, 'csref' => 3, 'hopital' => 2],
+            'defauts' => ['cabinet' => 1, 'clinique' => 2, 'csref' => 3, 'cscom' => 1, 'hopital' => 2],
         ],
         'stock.besoins_securite_mois' => [
             'label'   => 'Besoins : stock de sécurité (mois de consommation)',
             'type'    => 'nombre',
-            'defauts' => ['cabinet' => 1, 'clinique' => 1, 'csref' => 1, 'hopital' => 1],
+            'defauts' => ['cabinet' => 1, 'clinique' => 1, 'csref' => 1, 'cscom' => 1, 'hopital' => 1],
         ],
         'en_ligne.rendez_vous' => [
             'label'   => 'Publier les créneaux libres sur le serveur en ligne (demandes de rendez-vous des patients)',
-            'defauts' => ['cabinet' => false, 'clinique' => false, 'csref' => false, 'hopital' => false],
+            'defauts' => ['cabinet' => false, 'clinique' => false, 'csref' => false, 'cscom' => false, 'hopital' => false],
         ],
         'en_ligne.duree_creneau' => [
             'label'   => 'Rendez-vous en ligne : durée d\'un créneau (minutes)',
             'type'    => 'nombre',
-            'defauts' => ['cabinet' => 30, 'clinique' => 30, 'csref' => 30, 'hopital' => 30],
+            'defauts' => ['cabinet' => 30, 'clinique' => 30, 'csref' => 30, 'cscom' => 30, 'hopital' => 30],
         ],
         'en_ligne.jours_publies' => [
             'label'   => 'Rendez-vous en ligne : nombre de jours à l\'avance proposés',
             'type'    => 'nombre',
-            'defauts' => ['cabinet' => 14, 'clinique' => 14, 'csref' => 14, 'hopital' => 14],
+            'defauts' => ['cabinet' => 14, 'clinique' => 14, 'csref' => 14, 'cscom' => 14, 'hopital' => 14],
         ],
         'en_ligne.delai_annulation_heures' => [
             'label'   => 'Rendez-vous en ligne : le patient peut annuler ou déplacer jusqu\'à ce délai avant (heures)',
             'type'    => 'nombre',
-            'defauts' => ['cabinet' => 24, 'clinique' => 24, 'csref' => 24, 'hopital' => 24],
+            'defauts' => ['cabinet' => 24, 'clinique' => 24, 'csref' => 24, 'cscom' => 24, 'hopital' => 24],
         ],
         'securite.inactivite_minutes' => [
             'label'   => 'Déconnexion automatique après inactivité (minutes)',
             'type'    => 'nombre',
-            'defauts' => ['cabinet' => 15, 'clinique' => 15, 'csref' => 15, 'hopital' => 15],
+            'defauts' => ['cabinet' => 15, 'clinique' => 15, 'csref' => 15, 'cscom' => 15, 'hopital' => 15],
         ],
         'stock.gestion_lots' => [
             'label'   => 'Suivi du stock par lot et date de péremption',
-            'defauts' => ['cabinet' => true, 'clinique' => true, 'csref' => true, 'hopital' => true],
+            'defauts' => ['cabinet' => true, 'clinique' => true, 'csref' => true, 'cscom' => true, 'hopital' => true],
             'fixe'    => true,
         ],
     ];
@@ -193,6 +194,7 @@ class Etablissement extends Model
         'clinique' => 'Clinique',
         'csref'    => 'CSRéf (Centre de Santé de Référence)',
         'hopital'  => 'Hôpital',
+        'cscom'    => 'CSCOM (Centre de Santé Communautaire)',
     ];
 
     /**
@@ -231,6 +233,8 @@ class Etablissement extends Model
         'clinique' => ['rendezvous', 'ordonnance', 'examens', 'hospitalisation', 'stock', 'paiements', 'transfert', 'finances', 'tiers_payants', 'rh'],
         'csref'    => ['ordonnance', 'examens', 'hospitalisation', 'stock', 'paiements', 'maternity', 'infectiologie', 'transfert', 'finances', 'tiers_payants', 'rh', 'urgences', 'references', 'gratuites', 'budget', 'statistiques', 'maintenance'],
         'hopital'  => ['rendezvous', 'ordonnance', 'examens', 'hospitalisation', 'stock', 'paiements', 'maternity', 'infectiologie', 'transfert', 'finances', 'tiers_payants', 'rh', 'urgences', 'references', 'gratuites', 'budget', 'statistiques', 'bloc', 'maintenance'],
+        // Premier échelon : consultations, CPN et accouchements, dépôt de médicaments, références vers le CSRéf
+        'cscom'    => ['rendezvous', 'ordonnance', 'examens', 'stock', 'maternity', 'references', 'gratuites', 'statistiques', 'finances', 'budget', 'rh'],
     ];
 
     /** Clé de session de l'établissement choisi par l'utilisateur connecté. */
@@ -384,6 +388,17 @@ class Etablissement extends Model
         }
 
         return array_key_exists($cle, $this->parametres ?? []) ? $this->parametres[$cle] : $defaut;
+    }
+
+    /** Aire de santé (CSCOM seulement). */
+    public function aireSante()
+    {
+        return $this->hasOne(AireSante::class);
+    }
+
+    public function estCscom(): bool
+    {
+        return $this->type === 'cscom';
     }
 
     /** Chemin absolu du logo, pour les PDF. */

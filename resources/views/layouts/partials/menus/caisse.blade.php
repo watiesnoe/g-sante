@@ -15,6 +15,16 @@
                 <span class="nav-main-link-name">Consolidation du jour</span>
             </a>
         </li>
+        <li class="nav-main-item">
+            <a class="nav-main-link" href="{{ route('caisse.livre') }}">
+                <span class="nav-main-link-name">Livre de caisse</span>
+            </a>
+        </li>
+        <li class="nav-main-item">
+            <a class="nav-main-link" href="{{ route('depots.index') }}">
+                <span class="nav-main-link-name">Dépôts en banque</span>
+            </a>
+        </li>
         @endif
         @hasrole('admin|super_admin')
         <li class="nav-main-item">

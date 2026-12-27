@@ -150,11 +150,11 @@
                 </li>
                 @endcan
 
-                {{-- Guichets de caisse --}}
+                {{-- Caisses (guichets) et comptes --}}
                 @can('parametres.etablissement')
                 <li class="nav-item mb-1">
                     <a class="nav-link {{ request()->routeIs('guichets.*') ? 'active' : '' }}" href="{{ route('guichets.index') }}">
-                        <i class="fa fa-cash-register me-1"></i> Guichets de caisse
+                        <i class="fa fa-cash-register me-1"></i> Caisses et comptes
                     </a>
                 </li>
                 @endcan

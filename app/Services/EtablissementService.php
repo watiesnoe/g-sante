@@ -29,6 +29,10 @@ class EtablissementService
 
             $etablissement->utilisateurs()->syncWithoutDetaching([Auth::id()]);
 
+            if ($etablissement->estCscom()) {
+                \App\Models\CompteCaisse::creerParDefaut($etablissement->id);
+            }
+
             if ($modele) {
                 $this->copierCatalogue($modele, $etablissement);
             }

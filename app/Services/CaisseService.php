@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\CaisseMouvement;
 use App\Models\CaisseSession;
+use App\Models\CompteCaisse;
+use App\Models\Guichet;
 use App\Models\Etablissement;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
@@ -30,12 +32,20 @@ class CaisseService
         return $session;
     }
 
-    public function enregistrer(float $montant, string $motif, string $type = 'entree', ?Model $reference = null, string $mode = 'especes'): CaisseMouvement
+    /**
+     * @param  CompteCaisse|null  $compteImpose  compte choisi par l'opération elle-même (ex. dépôt en banque) au lieu de l'affectation par nature
+     */
+    public function enregistrer(float $montant, string $motif, string $type = 'entree', ?Model $reference = null, string $mode = 'especes', ?CompteCaisse $compteImpose = null): CaisseMouvement
     {
-        return DB::transaction(function () use ($montant, $motif, $type, $reference, $mode) {
+        return DB::transaction(function () use ($montant, $motif, $type, $reference, $mode, $compteImpose) {
             $session = $this->sessionOuverte();
+            $compte = $this->compteImpute($session, $reference, $compteImpose);
+            if ($compte) {
+                app(LivreCaisseService::class)->exigerMoisOuvert($compte, now());
+            }
 
             return $session->mouvements()->create([
+                'compte_caisse_id' => $compte?->id,
                 'user_id' => Auth::id(),
                 'type' => $type,
                 'montant' => $montant,
@@ -64,8 +74,13 @@ class CaisseService
             }
 
             $session = $this->sessionOuverte();
+            if ($mouvement->compte) {
+                app(LivreCaisseService::class)->exigerMoisOuvert($mouvement->compte, now());
+            }
 
             $inverse = $session->mouvements()->create([
+                // L'annulation reste sur le compte de l'opération d'origine
+                'compte_caisse_id' => $mouvement->compte_caisse_id,
                 'user_id' => Auth::id(),
                 'type' => $mouvement->type === 'entree' ? 'sortie' : 'entree',
                 'montant' => $mouvement->montant,
@@ -167,6 +182,35 @@ class CaisseService
         $sorties = (float) $session->mouvements()->where('type', 'sortie')->sum('montant');
 
         return round($session->solde_initial + $entrees - $sorties, 2);
+    }
+
+    /**
+     * Compte de l'opération : celui affecté à sa nature. Un guichet rattaché à des
+     * comptes refuse les opérations des autres comptes (ex. le guichet du dépôt
+     * n'encaisse pas une consultation). Sans comptes paramétrés : null, comme avant.
+     */
+    private function compteImpute(CaisseSession $session, ?Model $reference, ?CompteCaisse $compteImpose = null): ?CompteCaisse
+    {
+        $nature = CompteCaisse::natureDe($reference);
+        $compte = $compteImpose ?? CompteCaisse::pourNature($nature);
+        if (! $compte) {
+            return null;
+        }
+        $libelleNature = CompteCaisse::NATURES[$nature] ?? 'Autres mouvements';
+        if (! $compte->actif) {
+            throw ValidationException::withMessages(['caisse' => $compteImpose
+                ? "Le compte « {$compte->libelle} » est désactivé."
+                : "Le compte « {$compte->libelle} », affecté aux opérations « {$libelleNature} », est désactivé. Modifiez l'affectation dans Paramètres → Caisses et comptes."]);
+        }
+
+        $guichet = $session->guichet_id ? Guichet::with('comptes')->find($session->guichet_id) : null;
+        if ($guichet && $guichet->comptes->isNotEmpty() && ! $guichet->comptes->contains('id', $compte->id)) {
+            throw ValidationException::withMessages(['caisse' => $compteImpose
+                ? "Le guichet « {$guichet->nom} » ne tient pas le compte « {$compte->libelle} » : passez l'opération depuis une caisse qui tient ce compte."
+                : "Le guichet « {$guichet->nom} » n'encaisse pas le compte « {$compte->libelle} » ({$libelleNature}). Le patient doit payer au guichet de ce compte."]);
+        }
+
+        return $compte;
     }
 
     private function exigerMotif(string $motif): void
