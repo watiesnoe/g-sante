@@ -16,7 +16,7 @@ class LivreCaisseController extends Controller
 
     public function index(Request $request)
     {
-        $this->exigerDroit();
+        $this->exigerLecture();
         $request->validate(['mois' => ['nullable', 'date_format:Y-m'], 'compte' => ['nullable', 'integer']]);
 
         $comptes = CompteCaisse::orderBy('libelle')->get();
@@ -55,9 +55,20 @@ class LivreCaisseController extends Controller
             ->with('success', 'Le mois de '.$this->livres->libelleMois($mois).' est clôturé pour le compte « '.$compte->libelle.' ».');
     }
 
+    /** Lecture : en plus, le président de l'ASACO et les contrôleurs (caisse.livre). */
+    private function exigerLecture(): void
+    {
+        abort_unless(Auth::user()->can('caisse.livre') || Auth::user()->can('caisse.valider_cloture') || Auth::user()->hasRole(['admin', 'super_admin']), 403, 'Accès non autorisé.');
+    }
+
     /** Comme la consolidation : responsables qui valident les clôtures, et propriétaire. */
     private function exigerDroit(): void
     {
-        abort_unless(Auth::user()->can('caisse.valider_cloture') || Auth::user()->hasRole(['admin', 'super_admin']), 403, 'Accès non autorisé.');
+        abort_unless(self::peutGerer(), 403, 'Accès non autorisé.');
+    }
+
+    public static function peutGerer(): bool
+    {
+        return Auth::user()->can('caisse.valider_cloture') || Auth::user()->hasRole(['admin', 'super_admin']);
     }
 }

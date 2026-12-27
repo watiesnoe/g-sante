@@ -327,6 +327,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/caisse/ouvrir', [\App\Http\Controllers\CaisseController::class, 'storeOpen'])->name('caisse.storeOpen');
     Route::get('/caisse/cloturer', [\App\Http\Controllers\CaisseController::class, 'close'])->name('caisse.close');
     Route::post('/caisse/cloturer', [\App\Http\Controllers\CaisseController::class, 'storeClose'])->name('caisse.storeClose');
+    Route::middleware('module_access:asaco')->group(function () {
+        Route::get('/asaco', [\App\Http\Controllers\AsacoController::class, 'index'])->name('asaco.index');
+        Route::post('/asaco', [\App\Http\Controllers\AsacoController::class, 'update'])->name('asaco.update');
+        Route::post('/asaco/membres', [\App\Http\Controllers\AsacoController::class, 'storeMembre'])->name('asaco.membres.store');
+        Route::post('/asaco/membres/{membre}', [\App\Http\Controllers\AsacoController::class, 'updateMembre'])->name('asaco.membres.update');
+        Route::post('/asaco/membres/{membre}/mandats', [\App\Http\Controllers\AsacoController::class, 'storeMandat'])->name('asaco.mandats.store');
+        Route::post('/asaco/membres/{membre}/compte', [\App\Http\Controllers\AsacoController::class, 'creerCompte'])->name('asaco.membres.compte');
+        Route::post('/asaco/mandats/{mandat}/clore', [\App\Http\Controllers\AsacoController::class, 'cloreMandat'])->name('asaco.mandats.clore');
+    });
     Route::get('/caisse/depots', [\App\Http\Controllers\DepotBanqueController::class, 'index'])->name('depots.index');
     Route::post('/caisse/depots', [\App\Http\Controllers\DepotBanqueController::class, 'store'])->name('depots.store')->middleware('caisse.ouverte');
     Route::post('/caisse/depots/{depot}/confirmer', [\App\Http\Controllers\DepotBanqueController::class, 'confirmer'])->name('depots.confirmer');

@@ -2,9 +2,15 @@
 
 namespace Database\Seeders;
 
+use App\Models\Asaco;
+use App\Models\CompteBancaire;
+use App\Models\CompteCaisse;
 use App\Models\Etablissement;
+use App\Models\Guichet;
+use App\Models\MembreAsaco;
 use App\Models\ServiceMedical;
 use App\Models\User;
+use App\Services\AsacoService;
 use App\Services\EtablissementService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Auth;
@@ -24,21 +30,21 @@ class EtablissementsDemoSeeder extends Seeder
 
     /** Personnel type par structure : rôle => nombre de comptes. */
     private const PERSONNEL = [
-        'cabinet'  => ['admin' => 1, 'medecin' => 1, 'secretaire' => 1],
+        'cabinet' => ['admin' => 1, 'medecin' => 1, 'secretaire' => 1],
         'clinique' => ['admin' => 1, 'medecin' => 2, 'secretaire' => 1, 'infirmier' => 2, 'pharmacien' => 1, 'laborantin' => 1, 'comptable' => 1],
-        'csref'    => ['admin' => 1, 'medecin' => 2, 'sage_femme' => 2, 'infirmier' => 2, 'secretaire' => 1, 'pharmacien' => 1, 'gestionnaire_stock' => 1, 'laborantin' => 1, 'comptable' => 1],
-        'hopital'  => ['admin' => 1, 'medecin' => 3, 'sage_femme' => 1, 'infirmier' => 3, 'secretaire' => 2, 'pharmacien' => 1, 'gestionnaire_stock' => 1, 'laborantin' => 1, 'comptable' => 1],
+        'csref' => ['admin' => 1, 'medecin' => 2, 'sage_femme' => 2, 'infirmier' => 2, 'secretaire' => 1, 'pharmacien' => 1, 'gestionnaire_stock' => 1, 'laborantin' => 1, 'comptable' => 1],
+        'hopital' => ['admin' => 1, 'medecin' => 3, 'sage_femme' => 1, 'infirmier' => 3, 'secretaire' => 2, 'pharmacien' => 1, 'gestionnaire_stock' => 1, 'laborantin' => 1, 'comptable' => 1],
         // Rôles de l'ASACO (président, trésorier…) : ajoutés avec le module ASACO
-        'cscom'    => ['admin' => 1, 'medecin' => 1, 'sage_femme' => 1, 'infirmier' => 1, 'gestionnaire_stock' => 1, 'comptable' => 1],
+        'cscom' => ['admin' => 1, 'medecin' => 1, 'sage_femme' => 1, 'infirmier' => 1, 'gestionnaire_stock' => 1, 'comptable' => 1],
     ];
 
     /** Services médicaux de départ par structure. */
     private const SERVICES = [
-        'cabinet'  => ['Médecine générale'],
+        'cabinet' => ['Médecine générale'],
         'clinique' => ['Médecine générale', 'Pédiatrie', 'Gynécologie'],
-        'csref'    => ['Médecine générale', 'Maternité', 'Pédiatrie', 'Chirurgie'],
-        'hopital'  => ['Urgences', 'Médecine interne', 'Pédiatrie', 'Gynécologie-obstétrique', 'Chirurgie', 'Bloc opératoire'],
-        'cscom'    => ['Médecine générale', 'Maternité'],
+        'csref' => ['Médecine générale', 'Maternité', 'Pédiatrie', 'Chirurgie'],
+        'hopital' => ['Urgences', 'Médecine interne', 'Pédiatrie', 'Gynécologie-obstétrique', 'Chirurgie', 'Bloc opératoire'],
+        'cscom' => ['Médecine générale', 'Maternité'],
     ];
 
     private const ETABLISSEMENTS = [
@@ -58,7 +64,7 @@ class EtablissementsDemoSeeder extends Seeder
     public function run(EtablissementService $service): void
     {
         // La création rattache l'auteur à l'établissement : on agit comme un super-admin
-        $superAdmin = User::whereHas('roles', fn($q) => $q->where('name', 'super_admin'))->orderBy('id')->first();
+        $superAdmin = User::whereHas('roles', fn ($q) => $q->where('name', 'super_admin'))->orderBy('id')->first();
         if ($superAdmin) {
             Auth::setUser($superAdmin);
         }
@@ -81,14 +87,14 @@ class EtablissementsDemoSeeder extends Seeder
                     ]);
                     // Deux caisses : l'accueil encaisse les prestations, le dépôt les médicaments
                     foreach (['Caisse de l\'accueil' => 'Prestations', 'Caisse du dépôt' => 'Médicaments'] as $nomCaisse => $compte) {
-                        $guichet = \App\Models\Guichet::firstOrCreate(['nom' => $nomCaisse], ['actif' => true]);
-                        $guichet->comptes()->syncWithoutDetaching(\App\Models\CompteCaisse::where('libelle', $compte)->pluck('id'));
+                        $guichet = Guichet::firstOrCreate(['nom' => $nomCaisse], ['actif' => true]);
+                        $guichet->comptes()->syncWithoutDetaching(CompteCaisse::where('libelle', $compte)->pluck('id'));
                     }
                     // Comptes bancaires fictifs : un par compte de caisse
                     foreach (['Prestations' => '000101-PRE', 'Médicaments' => '000102-MED'] as $compte => $numero) {
-                        \App\Models\CompteBancaire::firstOrCreate(
+                        CompteBancaire::firstOrCreate(
                             ['banque' => 'Banque de démonstration', 'numero' => $numero],
-                            ['compte_caisse_id' => \App\Models\CompteCaisse::where('libelle', $compte)->value('id'), 'intitule' => 'ASACO — '.$compte, 'actif' => true]
+                            ['compte_caisse_id' => CompteCaisse::where('libelle', $compte)->value('id'), 'intitule' => 'ASACO — '.$compte, 'actif' => true]
                         );
                     }
                 }
@@ -100,27 +106,30 @@ class EtablissementsDemoSeeder extends Seeder
                         $comptes++;
                     }
                 }
+                if ($etablissement->estCscom()) {
+                    $comptes += $this->asaco($etablissement, $donnees['domaine']);
+                }
             } finally {
                 Etablissement::oublierCourant();
             }
 
             $this->command?->info(sprintf('%-28s %-9s %2d comptes  (*@%s)', $etablissement->nom, $etablissement->type, $comptes, $donnees['domaine']));
         }
-        $this->command?->line('Mot de passe de tous ces comptes : ' . self::MOT_DE_PASSE);
+        $this->command?->line('Mot de passe de tous ces comptes : '.self::MOT_DE_PASSE);
     }
 
     private function compte(Etablissement $etablissement, string $domaine, string $role, int $rang, int $nombre, ?int $serviceId): User
     {
         $suffixe = $nombre > 1 ? $rang : '';
-        $email = ($role === 'admin' ? 'proprietaire' : str_replace('_', '', $role)) . $suffixe . '@' . $domaine;
+        $email = ($role === 'admin' ? 'proprietaire' : str_replace('_', '', $role)).$suffixe.'@'.$domaine;
 
         $user = User::firstOrNew(['email' => $email]);
         $user->fill([
-            'name'               => trim(self::LIBELLES[$role] . ' ' . $suffixe) . ' — ' . $etablissement->nom,
-            'nom'                => mb_strtoupper(self::LIBELLES[$role]) . ($suffixe ? ' ' . $suffixe : ''),
-            'prenom'             => Str::title(mb_strtolower(explode(' ', $etablissement->nom, 2)[1] ?? $etablissement->nom)),
-            'password'           => self::MOT_DE_PASSE,
-            'statut'             => 'actif',
+            'name' => trim(self::LIBELLES[$role].' '.$suffixe).' — '.$etablissement->nom,
+            'nom' => mb_strtoupper(self::LIBELLES[$role]).($suffixe ? ' '.$suffixe : ''),
+            'prenom' => Str::title(mb_strtolower(explode(' ', $etablissement->nom, 2)[1] ?? $etablissement->nom)),
+            'password' => self::MOT_DE_PASSE,
+            'statut' => 'actif',
             'service_medical_id' => $serviceId,
         ]);
         $user->forceFill(['uuid' => $user->uuid ?? (string) Str::uuid(), 'doit_changer_mot_de_passe' => false, 'compte_demo' => true])->save();
@@ -128,5 +137,39 @@ class EtablissementsDemoSeeder extends Seeder
         $user->etablissements()->syncWithoutDetaching([$etablissement->id]);
 
         return $user;
+    }
+
+    /**
+     * ASACO fictive : bureau du comité de gestion et commissaire aux comptes. Le président
+     * et le trésorier ont un compte (président@ et trésorier@), donné par leur mandat.
+     */
+    private function asaco(Etablissement $etablissement, string $domaine): int
+    {
+        Asaco::firstOrCreate([], ['nom' => 'ASACO de '.$etablissement->nom.' (fictive)', 'sigle' => 'ASACODJ', 'siege' => 'Djiguiya-centre']);
+        $bureau = [
+            ['Boubacar', 'KEITA', 'president', 'comite_gestion', 'president'],
+            ['Aminata', 'COULIBALY', 'tresorier', 'comite_gestion', 'tresorier'],
+            ['Seydou', 'DIARRA', 'secretaire_general', 'comite_gestion', null],
+            ['Fanta', 'SANOGO', 'commissaire_aux_comptes', 'comite_surveillance', null],
+        ];
+        $comptes = 0;
+        foreach ($bureau as [$prenom, $nom, $fonction, $organe, $identifiant]) {
+            $membre = MembreAsaco::firstOrCreate(['prenom' => $prenom, 'nom' => $nom], ['village' => 'Djiguiya-centre']);
+            if (! $membre->mandats()->exists()) {
+                $membre->mandats()->create(['organe' => $organe, 'fonction' => $fonction, 'voix' => 'deliberative',
+                    'date_debut' => now()->subYear()->startOfYear()->toDateString(), 'date_fin' => now()->addYears(2)->endOfYear()->toDateString()]);
+            }
+            if ($identifiant) {
+                $user = User::firstOrNew(['email' => $identifiant.'@'.$domaine]);
+                $user->fill(['name' => $prenom.' '.$nom, 'prenom' => $prenom, 'nom' => $nom, 'password' => self::MOT_DE_PASSE, 'statut' => 'actif']);
+                $user->forceFill(['uuid' => $user->uuid ?? (string) Str::uuid(), 'doit_changer_mot_de_passe' => false, 'compte_demo' => true])->save();
+                $user->etablissements()->syncWithoutDetaching([$etablissement->id]);
+                $membre->update(['user_id' => $user->id]);
+                app(AsacoService::class)->synchroniserAcces($membre);
+                $comptes++;
+            }
+        }
+
+        return $comptes;
     }
 }

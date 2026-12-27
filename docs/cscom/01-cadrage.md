@@ -96,6 +96,30 @@ Décision du 24 décembre : **plusieurs caisses et plusieurs comptes, paramétr�
 
 Reste à faire en phase 3 : double validation des dépenses (président + trésorier), choix du compte payeur d'une dépense.
 
+## Fait le 27 décembre 2026 : ASACO, organes, membres et mandats (phase 2, deuxième tâche)
+
+Écran **Administration → ASACO** (`AsacoController`, `AsacoService`). C'est un nouveau module « ASACO », coché d'office pour les CSCOM.
+
+- **Fiche** (table `asacos`) : nom, sigle, siège, n° et date du récépissé, assemblée constitutive. Elle est créée à la création d'un CSCOM.
+- **Membres** (table `membres_asaco`) : prénom, nom, téléphone, village, profession.
+- **Mandats** (table `mandats_asaco`) :
+  - un organe : assemblée générale, conseil d'administration, comité de gestion ou comité de surveillance ;
+  - une fonction et une voix (délibérative ou consultative) ;
+  - une date de début, une fin prévue, puis la clôture effective avec son motif.
+
+  Un seul président et un seul trésorier à la fois : un second mandat sur la même période est refusé.
+- **Comptes des élus** :
+  - seuls le président et le trésorier en mandat reçoivent un compte. Le mot de passe provisoire n'est affiché qu'une fois et doit être changé à la première connexion ;
+  - le rôle (`president_asaco`, `tresorier_asaco`) suit le mandat. Il est retiré à la clôture, et chaque nuit (`asaco:mandats`) si la fin prévue est dépassée. Sans autre rôle, le compte est désactivé ; il se réactive avec un nouveau mandat ;
+  - ces deux rôles ne s'attribuent pas depuis l'écran des utilisateurs.
+- **Droits** : les élus ne voient jamais les dossiers des patients.
+  - Le président consulte l'ASACO, le livre de caisse et les dépôts (nouveau droit `caisse.livre`, lecture seule), valide les dépenses et consulte le budget.
+  - Le trésorier a en plus la validation des clôtures de caisse, les dépôts en banque, la clôture mensuelle et l'annulation.
+- **Démonstration** : ASACO fictive du CSCOM DJIGUIYA, avec 4 membres. Les comptes `president@cscom-djiguiya.ml` et `tresorier@cscom-djiguiya.ml` sont créés au prochain passage du seeder de démonstration.
+- Tests : `tests/Feature/Cscom/AsacoTest.php`, `DemoCscomTest.php`.
+
+Pas encore fait (phase 2 ou 5) : convention avec la commune et ses engagements, réunions et procès-verbaux, rôles commissaire aux comptes et comité de surveillance avec compte (décision du 24 décembre : non).
+
 ## Décisions à prendre avant la suite
 
 1. **Rôles de l'ASACO** : décidé le 24 décembre, seuls le **président** et le **trésorier** ont un compte de connexion ; les autres élus sont enregistrés avec leur mandat. La répartition des droits reste à valider par le comité de gestion du site pilote.

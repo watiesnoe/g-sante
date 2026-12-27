@@ -508,7 +508,8 @@ class UserController extends Controller
     }
 
     /** Rôles réservés à la plateforme : seul le super-admin peut les attribuer. */
-    private const ROLES_RESERVES = ['super_admin', 'admin'];
+    // Les rôles des élus de l'ASACO suivent leur mandat : ils se donnent depuis l'écran ASACO
+    private const ROLES_RESERVES = ['super_admin', 'admin', 'president_asaco', 'tresorier_asaco'];
 
     /**
      * Rôles que l'utilisateur connecté peut attribuer. Le propriétaire d'un

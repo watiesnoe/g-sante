@@ -43,6 +43,13 @@
                                     {{ $d->objet }}
                                     @if($d->beneficiaire)<div class="small text-muted">{{ $d->beneficiaire }}</div>@endif
                                     @if($d->motif_rejet)<div class="small text-danger">Rejet : {{ $d->motif_rejet }}</div>@endif
+                                    @if($d->compte)<div class="small text-muted">Payée sur le compte « {{ $d->compte->libelle }} »</div>@endif
+                                    @foreach($d->validations->where('decision', 'accord') as $v)
+                                        <div class="small text-success"><i class="fa fa-check"></i> Accord du {{ \App\Models\ValidationDepense::FONCTIONS_COURTES[$v->fonction] ?? $v->fonction }} ({{ $v->user->name ?? '—' }}, {{ $v->created_at->format('d/m/Y') }})</div>
+                                    @endforeach
+                                    @if($doubleValidation && $d->statut === 'soumise')
+                                        <div class="small text-warning">{{ empty($d->accords()) ? 'Accords attendus : président et trésorier.' : app(\App\Services\DepenseService::class)->accordManquant($d->accords()) }}</div>
+                                    @endif
                                 </td>
                                 <td>{{ $d->service->nom ?? '-' }}</td>
                                 <td class="text-end fw-semibold">{{ number_format($d->montant, 0, ',', ' ') }} F</td>
@@ -56,7 +63,7 @@
                                         @if($d->statut === 'brouillon')
                                             <form method="POST" action="{{ route('depenses.action', [$d, 'soumettre']) }}">@csrf<button class="btn btn-sm btn-outline-warning">Soumettre</button></form>
                                         @endif
-                                        @if($d->statut === 'soumise' && auth()->user()->can('depenses.valider'))
+                                        @if($d->statut === 'soumise' && auth()->user()->can('depenses.valider') && (! $doubleValidation || auth()->user()->hasAnyRole(['president_asaco', 'tresorier_asaco'])))
                                             <form method="POST" action="{{ route('depenses.action', [$d, 'valider']) }}">@csrf<button class="btn btn-sm btn-success">Valider</button></form>
                                             <form method="POST" action="{{ route('depenses.action', [$d, 'rejeter']) }}" class="form-rejet">@csrf<input type="hidden" name="motif"><button class="btn btn-sm btn-outline-danger">Rejeter</button></form>
                                         @endif

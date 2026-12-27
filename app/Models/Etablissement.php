@@ -97,10 +97,14 @@ class Etablissement extends Model
             'label'   => 'Bloquer la validation d\'une dépense qui dépasse sa ligne budgétaire (sinon simple alerte)',
             'defauts' => ['cabinet' => false, 'clinique' => false, 'csref' => true, 'cscom' => true, 'hopital' => true],
         ],
+        'finance.double_validation' => [
+            'label'   => 'Double validation des dépenses : accord du président ET du trésorier de l\'ASACO',
+            'defauts' => ['cabinet' => false, 'clinique' => false, 'csref' => false, 'cscom' => true, 'hopital' => false],
+        ],
         'dhis2.org_unit' => [
             'label'   => 'Identifiant DHIS2 de l\'établissement (orgUnit, fourni par le district)',
             'type'    => 'texte',
-            'defauts' => ['cabinet' => '', 'clinique' => '', 'csref' => '', 'cscom' => true, 'hopital' => ''],
+            'defauts' => ['cabinet' => '', 'clinique' => '', 'csref' => '', 'cscom' => '', 'hopital' => ''],
         ],
         'circuit.triage_actif' => [
             'label'   => 'Triage des patients à l\'arrivée (niveau de priorité)',
@@ -224,6 +228,7 @@ class Etablissement extends Model
         'finances'        => ['label' => 'Dépenses',        'description' => 'Saisie, validation et paiement des dépenses',          'prefixes' => ['depenses']],
         'transfert'       => ['label' => 'Transferts',      'description' => 'Transferts entre médecins, services et hôpitaux',      'prefixes' => ['transferts']],
         // Sans préfixe : l'écran « Demandes en ligne » sert aussi aux établissements reliés à un serveur en ligne séparé
+        'asaco'           => ['label' => 'ASACO',           'description' => 'Association de santé communautaire : organes, membres, mandats', 'prefixes' => ['asaco']],
         'espace_patient'  => ['label' => 'Espace patient en ligne', 'description' => 'Les patients se connectent par SMS sur /patient et demandent un rendez-vous', 'prefixes' => []],
     ];
 
@@ -234,7 +239,7 @@ class Etablissement extends Model
         'csref'    => ['ordonnance', 'examens', 'hospitalisation', 'stock', 'paiements', 'maternity', 'infectiologie', 'transfert', 'finances', 'tiers_payants', 'rh', 'urgences', 'references', 'gratuites', 'budget', 'statistiques', 'maintenance'],
         'hopital'  => ['rendezvous', 'ordonnance', 'examens', 'hospitalisation', 'stock', 'paiements', 'maternity', 'infectiologie', 'transfert', 'finances', 'tiers_payants', 'rh', 'urgences', 'references', 'gratuites', 'budget', 'statistiques', 'bloc', 'maintenance'],
         // Premier échelon : consultations, CPN et accouchements, dépôt de médicaments, références vers le CSRéf
-        'cscom'    => ['rendezvous', 'ordonnance', 'examens', 'stock', 'maternity', 'references', 'gratuites', 'statistiques', 'finances', 'budget', 'rh'],
+        'cscom'    => ['rendezvous', 'ordonnance', 'examens', 'stock', 'maternity', 'references', 'gratuites', 'statistiques', 'finances', 'budget', 'rh', 'asaco'],
     ];
 
     /** Clé de session de l'établissement choisi par l'utilisateur connecté. */

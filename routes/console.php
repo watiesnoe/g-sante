@@ -61,3 +61,9 @@ if (config('gsante.mode') === 'local') {
 
 // Abonnements : rappels J-15 et J-3, période de grâce puis coupure des modules prévus
 Schedule::command('abonnements:verifier')->dailyAt('06:00');
+
+// ASACO : l'accès d'un élu prend fin avec son mandat
+Artisan::command('asaco:mandats', function (\App\Services\AsacoService $asaco) {
+    $this->info($asaco->synchroniserTout().' compte(s) d\'élus vérifié(s).');
+})->purpose('Retire les droits des élus de l\'ASACO dont le mandat est terminé');
+Schedule::command('asaco:mandats')->dailyAt('00:15');

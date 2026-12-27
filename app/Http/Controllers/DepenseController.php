@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CategorieDepense;
+use App\Models\CompteCaisse;
 use App\Models\Depense;
 use App\Models\Etablissement;
 use App\Models\ServiceMedical;
@@ -20,7 +21,7 @@ class DepenseController extends Controller
     {
         abort_unless(Auth::user()->can('depenses.view'), 403, 'Accès non autorisé.');
 
-        $depenses = Depense::with(['categorie', 'service', 'auteur', 'validateur'])
+        $depenses = Depense::with(['categorie', 'service', 'auteur', 'validateur', 'compte', 'validations.user'])
             ->when($request->statut, fn($q) => $q->where('statut', $request->statut))
             ->whereYear('date_depense', session('exercice_year', date('Y')))
             ->latest('date_depense')->latest('id')->get();
@@ -28,7 +29,9 @@ class DepenseController extends Controller
         $totaux = Depense::whereYear('date_depense', session('exercice_year', date('Y')))
             ->selectRaw('statut, SUM(montant) as total, COUNT(*) as nombre')->groupBy('statut')->get()->keyBy('statut');
 
-        return view('application.depense.index', compact('depenses', 'totaux'));
+        $doubleValidation = app(DepenseService::class)->doubleValidation();
+
+        return view('application.depense.index', compact('depenses', 'totaux', 'doubleValidation'));
     }
 
     public function create()
@@ -39,6 +42,8 @@ class DepenseController extends Controller
             'categories' => CategorieDepense::orderBy('nom')->get(),
             'services'   => ServiceMedical::orderBy('nom')->get(['id', 'nom']),
             'lignes'     => \App\Models\LigneBudgetaire::where('exercice', session('exercice_year', date('Y')))->orderBy('code')->get(),
+            'comptes'    => CompteCaisse::where('actif', true)->orderBy('libelle')->get(),
+            'compteParDefaut' => CompteCaisse::pourNature('depenses')?->id,
         ]);
     }
 
@@ -51,6 +56,7 @@ class DepenseController extends Controller
             'nouvelle_categorie'   => 'nullable|required_without:categorie_depense_id|string|max:100',
             'service_medical_id'   => 'nullable|existe:service_medicals,id',
             'ligne_budgetaire_id'  => ['nullable', Rule::exists('lignes_budgetaires', 'id')->where('etablissement_id', Etablissement::courantId())],
+            'compte_caisse_id'     => ['nullable', Rule::exists('comptes_caisse', 'id')->where('etablissement_id', Etablissement::courantId())->where('actif', true)],
             'objet'                => 'required|string|max:255',
             'beneficiaire'         => 'nullable|string|max:255',
             'montant'              => 'required|numeric|min:1',
@@ -62,6 +68,8 @@ class DepenseController extends Controller
             $validated['categorie_depense_id'] = CategorieDepense::firstOrCreate(['nom' => trim($validated['nouvelle_categorie'])])->id;
         }
         unset($validated['nouvelle_categorie']);
+        // Sans choix : le compte affecté aux dépenses (Paramètres → Caisses et comptes)
+        $validated['compte_caisse_id'] ??= CompteCaisse::pourNature('depenses')?->id;
 
         if ($request->hasFile('piece_justificative')) {
             $validated['piece_justificative'] = $request->file('piece_justificative')->store('depenses');
@@ -98,6 +106,11 @@ class DepenseController extends Controller
             return back()->with('error', $e->getMessage());
         } catch (ValidationException $e) {
             return back()->with('error', collect($e->errors())->flatten()->first());
+        }
+
+        $depense = $depense->fresh('validations');
+        if ($action === 'valider' && $depense->statut === 'soumise') {
+            return back()->with('success', 'Accord enregistré pour la dépense ' . $depense->numero . '. ' . $service->accordManquant($depense->accords()));
         }
 
         return back()->with('success', 'Dépense ' . $depense->numero . ' : ' . Depense::STATUTS[$depense->statut] . '.');

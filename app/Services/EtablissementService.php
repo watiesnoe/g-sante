@@ -31,6 +31,7 @@ class EtablissementService
 
             if ($etablissement->estCscom()) {
                 \App\Models\CompteCaisse::creerParDefaut($etablissement->id);
+                \App\Models\Asaco::sansCloisonnement()->firstOrCreate(['etablissement_id' => $etablissement->id], ['nom' => 'ASACO de '.$etablissement->nom]);
             }
 
             if ($modele) {

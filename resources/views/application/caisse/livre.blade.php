@@ -104,7 +104,7 @@
             <div class="block block-rounded no-print">
                 <div class="block-header block-header-default"><h3 class="block-title">Clôture mensuelle</h3></div>
                 <div class="block-content block-content-full">
-                    @if($cloturable)
+                    @if($cloturable && \App\Http\Controllers\LivreCaisseController::peutGerer())
                         <p class="text-muted small mb-2">
                             Comptez l'argent en caisse du compte « {{ $compte->libelle }} » et saisissez le montant constaté. Les dépôts en banque sont déjà sortis du livre.
                             Un écart avec le solde du livre doit être justifié. <strong>Une fois clôturé, le mois est verrouillé</strong> :

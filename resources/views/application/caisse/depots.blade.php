@@ -43,7 +43,8 @@
         </div>
 
         {{-- Nouveau dépôt --}}
-        @if($comptesBancaires->where('actif', true)->isNotEmpty())
+        @php $peutGerer = \App\Http\Controllers\DepotBanqueController::peutGerer(); @endphp
+        @if($peutGerer && $comptesBancaires->where('actif', true)->isNotEmpty())
             <div class="block block-rounded">
                 <div class="block-header block-header-default"><h3 class="block-title">Nouveau dépôt</h3></div>
                 <div class="block-content block-content-full">
@@ -128,7 +129,7 @@
                                     @endif
                                 </td>
                                 <td class="text-nowrap">
-                                    @if($d->statut === 'depose')
+                                    @if($peutGerer && $d->statut === 'depose')
                                         <form method="POST" action="{{ route('depots.confirmer', $d) }}" class="d-flex gap-1 mb-1">
                                             @csrf
                                             <input type="text" name="reference_releve" class="form-control form-control-sm" placeholder="Réf. relevé" maxlength="100">

@@ -20,7 +20,7 @@ class DepotBanqueController extends Controller
 
     public function index(Request $request)
     {
-        $this->exigerDroit();
+        $this->exigerLecture();
 
         $comptesBancaires = CompteBancaire::with('compte')->orderBy('banque')->get();
         $comptes = CompteCaisse::with('comptesBancaires')->orderBy('libelle')->get()->map(fn (CompteCaisse $c) => [
@@ -86,15 +86,26 @@ class DepotBanqueController extends Controller
 
     public function bordereau(DepotBanque $depot)
     {
-        $this->exigerDroit();
+        $this->exigerLecture();
         abort_unless($depot->bordereau && Storage::disk('local')->exists($depot->bordereau), 404);
 
         return Storage::disk('local')->response($depot->bordereau);
     }
 
+    /** Lecture : en plus, le président de l'ASACO et les contrôleurs (caisse.livre). */
+    private function exigerLecture(): void
+    {
+        abort_unless(Auth::user()->can('caisse.livre') || Auth::user()->can('caisse.valider_cloture') || Auth::user()->hasRole(['admin', 'super_admin']), 403, 'Accès non autorisé.');
+    }
+
     /** Comme le livre de caisse : responsables qui valident les clôtures, et propriétaire. */
     private function exigerDroit(): void
     {
-        abort_unless(Auth::user()->can('caisse.valider_cloture') || Auth::user()->hasRole(['admin', 'super_admin']), 403, 'Accès non autorisé.');
+        abort_unless(self::peutGerer(), 403, 'Accès non autorisé.');
+    }
+
+    public static function peutGerer(): bool
+    {
+        return Auth::user()->can('caisse.valider_cloture') || Auth::user()->hasRole(['admin', 'super_admin']);
     }
 }
