@@ -94,7 +94,28 @@ Décision du 24 décembre : **plusieurs caisses et plusieurs comptes, paramétr�
 - Pas de rapprochement avec le solde du relevé bancaire (frais, virements reçus) : à prévoir si le district le demande.
 - Tests : `tests/Feature/Cscom/DepotsBanqueTest.php`.
 
-Reste à faire en phase 3 : double validation des dépenses (président + trésorier), choix du compte payeur d'une dépense.
+## Fait le 27 décembre 2026 : double validation des dépenses et compte payeur (phase 3, dernière tâche)
+
+- **Règle « Double validation des dépenses »** (`finance.double_validation`). Elle est active par défaut au CSCOM et désactivée ailleurs. Le propriétaire peut la changer dans les règles de fonctionnement.
+- **Circuit avec la règle active** :
+  - une dépense soumise doit recevoir l'accord du **président** et celui du **trésorier** de l'ASACO, dans n'importe quel ordre ;
+  - elle reste « À valider » après le premier accord, et la liste indique l'accord qui manque ;
+  - le paiement est refusé tant qu'un accord manque ;
+  - le DTC, le propriétaire et tout autre responsable ne peuvent pas valider ;
+  - une même personne ne donne pas deux accords, et une fonction n'en donne qu'un ;
+  - l'auteur de la dépense ne la valide pas (séparation des tâches) ;
+  - le président ou le trésorier peut **rejeter seul**, avec un motif.
+- **Historique** (table `validations_depense`) : chaque accord et chaque rejet, avec son auteur, sa fonction et sa date. Il ne se modifie pas.
+- **Compte payeur** (`depenses.compte_caisse_id`) :
+  - il est choisi à la saisie. Par défaut, c'est le compte affecté aux dépenses ;
+  - le paiement sort de ce compte, depuis une caisse qui le tient ;
+  - le paiement ne peut pas dépasser l'argent en caisse du compte.
+- Correction au passage : l'identifiant DHIS2 valait `true` par défaut pour le CSCOM au lieu d'être vide.
+- Tests : `tests/Feature/Cscom/DoubleValidationDepensesTest.php`.
+
+**Phase 3 terminée** pour la version 1. Hors périmètre pour l'instant :
+- le transfert du compte « Médicaments » vers « Prestations », qui exige un bilan positif et une décision du conseil ;
+- l'état mensuel en PDF (phase 5).
 
 ## Fait le 27 décembre 2026 : ASACO, organes, membres et mandats (phase 2, deuxième tâche)
 
