@@ -141,6 +141,24 @@ Décision du 24 décembre : **plusieurs caisses et plusieurs comptes, paramétr�
 
 Pas encore fait (phase 2 ou 5) : convention avec la commune et ses engagements, réunions et procès-verbaux, rôles commissaire aux comptes et comité de surveillance avec compte (décision du 24 décembre : non).
 
+## Fait le 28 décembre 2026 : contrôles du dépôt de médicaments (phase 4)
+
+**Commission de réception.** Nouvelle règle « Signatures exigées avant qu'une réception de médicaments entre en stock » (`stock.signatures_reception`) : *réceptionnaire seul* (défaut hors CSCOM, comportement d'avant), *réceptionnaire et un responsable*, ou *commission* (défaut CSCOM : réceptionnaire, un responsable et un élu de l'ASACO). Sans module ASACO, la commission se limite au responsable.
+- À la saisie, la réception est « À signer » : les quantités sont réservées sur la commande, rien n'entre en stock.
+- Chaque signataire (droit `stock.signer_reception` ; donné à l'administrateur, au président et au trésorier) signe sur la fiche, avec des observations. Une personne ne signe qu'une fois ; en commission, il faut exactement un responsable et un élu.
+- À la dernière signature, les lots entrent en stock. Le bon de réception PDF liste les signataires.
+- Un signataire peut refuser la réception (motif obligatoire) : elle est annulée, les quantités sont rendues à la commande.
+- Une réception contrôlée par la commission ne se modifie plus : on l'annule et on la ressaisit.
+- Table `signatures_reception` (inaltérable) ; statut `a_signer` ajouté aux réceptions.
+
+**Écart d'inventaire.** Nouvelle règle `stock.controle_inventaire` (CSCOM : oui) :
+- celui qui a compté ne valide pas et seul lui corrige son comptage ; la validation demande le droit `stock.valider_inventaire` (administrateur, président, trésorier) ;
+- s'il y a un écart, la justification est obligatoire ; la valeur de l'écart au prix d'achat est calculée et conservée, avec le validateur et la date.
+
+**Corrections faites au passage.**
+- La validation d'un inventaire appliquait le stock compté tel quel, ce qui effaçait les ventes faites entre le comptage et la validation. Elle applique maintenant l'écart compté au stock du jour (pour tous les types d'établissement).
+- Le modèle `Reception` remplaçait le statut enregistré par « Complète » : une réception annulée n'apparaissait pas comme annulée et pouvait être annulée deux fois.
+
 ## Décisions à prendre avant la suite
 
 1. **Rôles de l'ASACO** : décidé le 24 décembre, seuls le **président** et le **trésorier** ont un compte de connexion ; les autres élus sont enregistrés avec leur mandat. La répartition des droits reste à valider par le comité de gestion du site pilote.

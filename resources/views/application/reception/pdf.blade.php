@@ -121,7 +121,25 @@
     </div>
     @endif
 
-    <div style="margin-top: 100px;">
+    @if($reception->signatures->isNotEmpty())
+    <div style="margin-top: 30px;">
+        <strong>Commission de réception</strong>
+        @if($reception->statut === 'a_signer')<span style="color:#b45309;"> — en attente des signatures, pas encore en stock</span>@endif
+        <table style="width: 100%; margin-top: 6px;">
+            <tr><th>Qualité</th><th>Nom</th><th>Signé dans G-SANTÉ le</th><th>Signature</th></tr>
+            @foreach($reception->signatures as $signature)
+            <tr>
+                <td>{{ \App\Models\SignatureReception::QUALITES[$signature->qualite] ?? $signature->qualite }}</td>
+                <td>{{ $signature->user?->name }}</td>
+                <td>{{ $signature->created_at->format('d/m/Y H:i') }}</td>
+                <td style="height: 30px;"></td>
+            </tr>
+            @endforeach
+        </table>
+    </div>
+    @endif
+
+    <div style="margin-top: {{ $reception->signatures->isNotEmpty() ? '40px' : '100px' }};">
         <table style="width: 100%; border: none;">
             <tr>
                 <td style="border: none; width: 50%; text-align: center;">

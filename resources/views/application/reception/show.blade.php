@@ -19,6 +19,27 @@
                 </div>
             </div>
             <div class="block-content p-4">
+                @foreach(['success' => 'success', 'error' => 'danger'] as $cle => $couleur)
+                    @if(session($cle))<div class="alert alert-{{ $couleur }}">{{ session($cle) }}</div>@endif
+                @endforeach
+                @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
+
+                @if($reception->statut === 'a_signer')
+                    <div class="alert alert-warning">
+                        <i class="fa fa-signature me-1"></i>
+                        <strong>En attente des signatures de la commission.</strong>
+                        Les médicaments ne sont pas encore en stock. Il manque la signature de {{ implode(' et de ', $manquantes) }}.
+                        Chaque signataire vérifie les quantités, les lots et les dates de péremption sur les cartons.
+                    </div>
+                @elseif($reception->statut === 'annulee')
+                    <div class="alert alert-danger">
+                        <i class="fa fa-ban me-1"></i> Réception annulée
+                        @if($reception->annulePar) par {{ $reception->annulePar->name }} @endif
+                        @if($reception->annule_at) le {{ \Carbon\Carbon::parse($reception->annule_at)->format('d/m/Y à H:i') }} @endif
+                        — motif : {{ $reception->motif_annulation }}
+                    </div>
+                @endif
+
                 {{-- Résumé des Informations --}}
                 <div class="row g-3 mb-4">
                     <div class="col-md-3">
@@ -130,6 +151,51 @@
                 @if($reception->user)
                 <div class="mt-3 text-muted small">
                     <i class="fa fa-user me-1"></i> Enregistré par : <strong>{{ $reception->user->name }}</strong>
+                </div>
+                @endif
+
+                <h5 class="fw-bold mt-4 mb-3"><i class="fa fa-signature text-primary me-2"></i> Signatures de la commission de réception</h5>
+                <table class="table table-sm table-bordered">
+                    <thead class="table-light"><tr><th>Qualité</th><th>Nom</th><th>Date</th><th>Observations</th></tr></thead>
+                    <tbody>
+                    @forelse($reception->signatures as $signature)
+                        <tr>
+                            <td>{{ \App\Models\SignatureReception::QUALITES[$signature->qualite] ?? $signature->qualite }}</td>
+                            <td class="fw-semibold">{{ $signature->user?->name }}</td>
+                            <td>{{ $signature->created_at->format('d/m/Y H:i') }}</td>
+                            <td class="small">{{ $signature->observations ?? '—' }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="4" class="text-muted text-center">Réception saisie avant la commission de réception.</td></tr>
+                    @endforelse
+                    </tbody>
+                </table>
+
+                @if($reception->statut === 'a_signer')
+                <div class="row g-3">
+                    @if($peutSigner)
+                    <div class="col-md-6">
+                        <form method="POST" action="{{ route('receptions.signer', $reception) }}" class="border rounded p-3">
+                            @csrf
+                            <label class="form-label fw-semibold">J'ai vérifié les médicaments reçus</label>
+                            <textarea name="observations" class="form-control mb-2" rows="2" placeholder="Observations (facultatif)"></textarea>
+                            <button class="btn btn-success" onclick="return confirm('Confirmez-vous avoir vérifié les quantités, les lots et les dates de péremption ?')">
+                                <i class="fa fa-signature me-1"></i> Signer la réception
+                            </button>
+                        </form>
+                    </div>
+                    @endif
+                    @if($peutSigner || auth()->user()->can('stock.receptions'))
+                    <div class="col-md-6">
+                        <form method="POST" action="{{ route('receptions.destroy', $reception) }}" class="border border-danger rounded p-3">
+                            @csrf @method('DELETE')
+                            <label class="form-label fw-semibold text-danger">Les médicaments ne correspondent pas</label>
+                            <input name="motif" class="form-control mb-2" required maxlength="255" placeholder="Motif du refus (obligatoire)">
+                            <button class="btn btn-outline-danger"><i class="fa fa-ban me-1"></i> Refuser la réception</button>
+                            <div class="form-text">La réception est annulée et les quantités sont rendues à la commande ; le réceptionnaire la saisit de nouveau.</div>
+                        </form>
+                    </div>
+                    @endif
                 </div>
                 @endif
             </div>

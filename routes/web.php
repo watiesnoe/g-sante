@@ -306,6 +306,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/tickets/{ticket}/print', [TicketController::class, 'print'])->name('tickets.print');
 
     Route::get('/receptions/{reception}/pdf', [ReceptionController::class, 'pdf'])->name('receptions.pdf');
+    Route::post('/receptions/{reception}/signer', [ReceptionController::class, 'signer'])->name('receptions.signer');
     Route::resource('receptions', ReceptionController::class);
     Route::resource('inventaires', \App\Http\Controllers\InventaireController::class);
     Route::post('/inventaires/{inventaire}/valider', [\App\Http\Controllers\InventaireController::class, 'valider'])->name('inventaires.valider');

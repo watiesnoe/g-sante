@@ -10,6 +10,7 @@ use App\Models\Medicament;
 use Illuminate\Http\Request;
 use App\Models\Lot;
 use App\Models\MouvementStock;
+use App\Services\ReceptionService;
 use App\Services\StockService;
 use App\Exceptions\StockInsuffisantException;
 use Illuminate\Support\Facades\DB;
@@ -20,10 +21,42 @@ use Yajra\DataTables\Facades\DataTables;
 
 class ReceptionController extends Controller
 {
+    /** Le personnel du dépôt, et les membres de la commission de réception qui doivent signer. */
+    private function exigerLecture(): void
+    {
+        $user = Auth::user();
+        abort_unless($user->can('stock.receptions') || app(ReceptionService::class)->peutSigner($user), 403, 'Accès non autorisé : vous n\'avez pas accès aux réceptions.');
+    }
+
+    /** Une réception soumise à la commission ne se corrige pas : on l'annule et on la ressaisit. */
+    private function exigerModifiable(Reception $reception)
+    {
+        if ($reception->statut === 'a_signer' || app(ReceptionService::class)->exigence() !== 'seul') {
+            return redirect()->route('receptions.show', $reception)
+                ->with('error', 'Une réception contrôlée par la commission ne se modifie pas : annulez-la (avec le motif) puis saisissez-la de nouveau.');
+        }
+
+        return null;
+    }
+
+    public function signer(Request $request, Reception $reception)
+    {
+        $donnees = $request->validate(['observations' => 'nullable|string|max:1000']);
+
+        try {
+            $reception = app(ReceptionService::class)->signer($reception, Auth::user(), $donnees['observations'] ?? null);
+        } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
+            abort(403, $e->getMessage());
+        }
+
+        return redirect()->route('receptions.show', $reception)->with('success', $reception->statut === 'validee'
+            ? 'Signature enregistrée : la commission a signé, les médicaments sont entrés en stock.'
+            : 'Signature enregistrée. Il manque encore la signature de '.implode(' et de ', app(ReceptionService::class)->manquantes($reception)).'.');
+    }
 
     public function index(Request $request)
     {
-        abort_unless(Auth::user()->can('stock.receptions'), 403, 'Accès non autorisé : vous n\'avez pas accès à la gestion des réceptions.');
+        $this->exigerLecture();
 
         if ($request->ajax()) {
 
@@ -51,9 +84,11 @@ class ReceptionController extends Controller
 
                 ->addColumn('date', function($row){
                     $date = \Carbon\Carbon::parse($row->date_reception)->format('d-m-Y');
-                    return $row->statut === 'annulee'
-                        ? $date . ' <span class="badge bg-danger" title="' . e($row->motif_annulation) . '">Annulée</span>'
-                        : $date;
+                    return match ($row->statut) {
+                        'annulee'  => $date . ' <span class="badge bg-danger" title="' . e($row->motif_annulation) . '">Annulée</span>',
+                        'a_signer' => $date . ' <span class="badge bg-warning text-dark" title="Pas encore en stock">À signer</span>',
+                        default    => $date,
+                    };
                 })
 
                 ->addColumn('actions', function($row){
@@ -61,10 +96,10 @@ class ReceptionController extends Controller
                     $view = ''; $pdf = ''; $delete = '';
                     $actions = '';
 
-                    if ($user->can('stock.receptions')) {
-                        $view   = '<a href="'.route('receptions.show', $row).'" class="btn btn-sm btn-outline-primary" title="Voir les détails"><i class="fa fa-eye"></i></a>';
+                    if ($user->can('stock.receptions') || app(ReceptionService::class)->peutSigner($user)) {
+                        $view   = '<a href="'.route('receptions.show', $row).'" class="btn btn-sm btn-outline-primary" title="'.($row->statut === 'a_signer' ? 'Voir et signer' : 'Voir les détails').'"><i class="fa '.($row->statut === 'a_signer' ? 'fa-signature' : 'fa-eye').'"></i></a>';
                         $pdf    = '<a href="'.route('receptions.pdf', $row).'" target="_blank" class="btn btn-sm btn-outline-danger" title="Imprimer PDF"><i class="fa fa-file-pdf"></i></a>';
-                        $delete = $row->statut === 'annulee' ? '' : '<button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDelete('.$row->id.', '.e(json_encode((string) $row->reference_reception)).')" title="Annuler la réception"><i class="fa fa-ban"></i></button>';
+                        $delete = ($row->statut === 'annulee' || ! $user->can('stock.receptions')) ? '' : '<button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDelete('.$row->id.', '.e(json_encode((string) $row->reference_reception)).')" title="Annuler la réception"><i class="fa fa-ban"></i></button>';
                         
                         $actions = '<div class="d-flex align-items-center justify-content-center gap-1">' . $view . $pdf . $delete . '</div>';
                         $actions .= '<form id="delete-form-'.$row->id.'" method="POST" action="'.route('receptions.destroy', $row).'" style="display:none;">'.csrf_field().method_field('DELETE').'<input type="hidden" name="motif"></form>';
@@ -157,16 +192,9 @@ class ReceptionController extends Controller
                     }
 
                     $uniteId = $ligne['unite_id'] ?? $commandeMedicament->unite_id ?? null;
-                    $facteur = 1.0;
-                    if ($uniteId) {
-                        $uniteObj = \App\Models\Etablissement::table('unites')->where('id', $uniteId)->first();
-                        if ($uniteObj && $uniteObj->facteur > 0) {
-                            $facteur = (float) $uniteObj->facteur;
-                        }
-                    }
 
-                    // ✅ Enregistrer la ligne de réception
-                    $ligneReception = $reception->lignes()->create([
+                    // ✅ Enregistrer la ligne de réception (le facteur de l'unité est appliqué à l'entrée en stock)
+                    $reception->lignes()->create([
                         'medicament_id'     => $ligne['medicament_id'],
                         'unite_id'          => $uniteId,
                         'quantite_commandee'=> $quantiteCommandee,
@@ -176,25 +204,16 @@ class ReceptionController extends Controller
                         'date_peremption'   => $ligne['date_peremption'] ?? null,
                     ]);
 
-                    // 🔁 Mettre à jour quantiterecue dans la commande
+                    // 🔁 Mettre à jour quantiterecue dans la commande (réservée même avant les signatures)
                     DB::table('commande_medicaments')
                         ->where('id', $ligne['commande_medicament_id'])
                         ->update(['quantiterecue' => $nouvelleQuantiteTotale]);
-
-                    // 📦 Entrée en stock dans le lot reçu (quantité reçue * facteur, en unité de base)
-                    $quantiteBaseIncr = (int) round($qteRecue * $facteur);
-                    if ($quantiteBaseIncr > 0) {
-                        app(StockService::class)->entree(
-                            Medicament::findOrFail($ligne['medicament_id']),
-                            $quantiteBaseIncr,
-                            $ligne['lot'] ?? null,
-                            $ligne['date_peremption'] ?? null,
-                            $ligneReception,
-                            'Réception ' . $referenceReception
-                        );
-                    }
                 }
             }
+
+            // 📦 Entrée en stock tout de suite, ou après les signatures de la commission
+            $service = app(ReceptionService::class);
+            $service->apresSaisie($reception);
 
             // 🟢 Vérifier si la commande est complètement reçue
             $lignes      = DB::table('commande_medicaments')->where('commande_id', $request->commande_id)->get();
@@ -206,7 +225,9 @@ class ReceptionController extends Controller
                 ->update(['statut' => $toutesRecues ? 'valide' : 'en_cours']);
 
             return response()->json([
-                'message'              => 'Réception enregistrée avec succès !',
+                'message'              => $reception->fresh()->statut === 'a_signer'
+                    ? 'Réception enregistrée. Elle entrera en stock après la signature de '.implode(' et de ', $service->manquantes($reception->fresh())).'.'
+                    : 'Réception enregistrée avec succès !',
                 'reception_id'         => $reception->id,
                 'reference_reception'  => $referenceReception,
             ]);
@@ -253,17 +274,23 @@ class ReceptionController extends Controller
 
     public function show(Reception $reception)
     {
-        abort_unless(Auth::user()->can('stock.receptions'), 403, 'Accès non autorisé : vous n\'avez pas la permission de voir les réceptions.');
+        $this->exigerLecture();
 
-        $reception->load(['commande.fournisseur', 'fournisseur', 'lignes.medicament', 'lignes.unite', 'user']);
-        return view('application.reception.show', compact('reception'));
+        $reception->load(['commande.fournisseur', 'fournisseur', 'lignes.medicament', 'lignes.unite', 'user', 'signatures.user', 'annulePar']);
+        $service = app(ReceptionService::class);
+        $user = Auth::user();
+        $manquantes = $service->manquantes($reception);
+        $peutSigner = $reception->statut === 'a_signer' && $service->peutSigner($user)
+            && ! $reception->signatures->contains('user_id', $user->id);
+
+        return view('application.reception.show', compact('reception', 'manquantes', 'peutSigner'));
     }
 
     public function pdf(Reception $reception)
     {
-        abort_unless(Auth::user()->can('stock.receptions'), 403, 'Accès non autorisé.');
+        $this->exigerLecture();
 
-        $reception->load(['commande.fournisseur', 'fournisseur', 'lignes.medicament', 'lignes.unite', 'user']);
+        $reception->load(['commande.fournisseur', 'fournisseur', 'lignes.medicament', 'lignes.unite', 'user', 'signatures.user']);
 
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('application.reception.pdf', compact('reception'))
             ->setPaper('A4', 'portrait');
@@ -274,6 +301,10 @@ class ReceptionController extends Controller
     public function edit(Reception $reception)
     {
         abort_unless(Auth::user()->can('stock.receptions'), 403, 'Accès non autorisé.');
+
+        if ($refus = $this->exigerModifiable($reception)) {
+            return $refus;
+        }
 
         $reception->load(['commande', 'fournisseur', 'lignes.medicament', 'lignes.unite']);
         
@@ -322,6 +353,8 @@ class ReceptionController extends Controller
     {
         abort_unless(Auth::user()->can('stock.receptions'), 403, 'Accès non autorisé.');
         abort_if($reception->statut === 'annulee', 422, 'Cette réception est annulée : elle ne peut plus être modifiée.');
+        abort_if($reception->statut === 'a_signer' || app(ReceptionService::class)->exigence() !== 'seul', 422,
+            'Une réception contrôlée par la commission ne se modifie pas : annulez-la (avec le motif) puis saisissez-la de nouveau.');
 
         $request->validate([
             'date_reception' => 'required|date',
@@ -477,7 +510,9 @@ class ReceptionController extends Controller
      */
     public function destroy(Request $request, Reception $reception)
     {
-        abort_unless(Auth::user()->can('stock.receptions'), 403, 'Accès non autorisé.');
+        // Un membre de la commission peut refuser une réception qu'il n'accepte pas de signer
+        abort_unless(Auth::user()->can('stock.receptions')
+            || ($reception->statut === 'a_signer' && app(ReceptionService::class)->peutSigner(Auth::user())), 403, 'Accès non autorisé.');
         abort_if($reception->statut === 'annulee', 422, 'Cette réception est déjà annulée.');
 
         $request->validate(['motif' => 'required|string|max:255'], ['motif.required' => 'Le motif de l\'annulation est obligatoire.']);
@@ -497,6 +532,8 @@ class ReceptionController extends Controller
         return DB::transaction(function () use ($request, $reception) {
             $reception->load('lignes.unite');
             $commandeId = $reception->commande_id;
+            // Pas encore signée : rien n'est entré en stock, seules les quantités réservées sont rendues
+            $enStock = $reception->statut === 'validee';
 
             foreach ($reception->lignes as $ligne) {
                 // 1. Restitution de la quantité reçue sur la ligne de commande
@@ -521,7 +558,7 @@ class ReceptionController extends Controller
                 // 2. Retrait du stock reçu par mouvements inverses (refusé si le lot a déjà été dispensé)
                 $facteur = $ligne->unite ? (float) $ligne->unite->facteur : 1.0;
                 $qteBase = (int) round($ligne->quantite_recue * $facteur);
-                if ($qteBase > 0) {
+                if ($qteBase > 0 && $enStock) {
                     $this->retirerDeLaLigne($ligne, $ligne->medicament, $qteBase, 'Annulation réception ' . $reception->reference_reception . ' : ' . $request->motif);
                 }
             }

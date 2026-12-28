@@ -101,6 +101,20 @@ class Etablissement extends Model
             'label'   => 'Double validation des dépenses : accord du président ET du trésorier de l\'ASACO',
             'defauts' => ['cabinet' => false, 'clinique' => false, 'csref' => false, 'cscom' => true, 'hopital' => false],
         ],
+        'stock.signatures_reception' => [
+            'label'   => 'Signatures exigées avant qu\'une réception de médicaments entre en stock',
+            'type'    => 'choix',
+            'choix'   => [
+                'seul'       => 'Le réceptionnaire seul',
+                'deux'       => 'Le réceptionnaire et un responsable',
+                'commission' => 'Commission : réceptionnaire, responsable et un élu de l\'ASACO',
+            ],
+            'defauts' => ['cabinet' => 'seul', 'clinique' => 'seul', 'csref' => 'seul', 'cscom' => 'commission', 'hopital' => 'seul'],
+        ],
+        'stock.controle_inventaire' => [
+            'label'   => 'L\'écart d\'inventaire est validé par une autre personne que celle qui a compté, avec une justification',
+            'defauts' => ['cabinet' => false, 'clinique' => false, 'csref' => false, 'cscom' => true, 'hopital' => false],
+        ],
         'dhis2.org_unit' => [
             'label'   => 'Identifiant DHIS2 de l\'établissement (orgUnit, fourni par le district)',
             'type'    => 'texte',

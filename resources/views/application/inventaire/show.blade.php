@@ -29,12 +29,16 @@
         </div>
         <div class="d-flex gap-2">
             @if($inventaire->statut === 'brouillon')
+                @if(auth()->id() === $inventaire->user_id || !$controle)
                 <a href="{{ route('inventaires.edit', $inventaire->uuid) }}" class="btn btn-warning">
                     <i class="fa fa-pencil me-1"></i> Modifier
                 </a>
+                @endif
+                @if($peutValider)
                 <button type="button" class="btn btn-success" id="btnValider">
                     <i class="fa fa-check-circle me-1"></i> Valider & Appliquer au stock
                 </button>
+                @endif
             @endif
             <a href="{{ route('inventaires.index') }}" class="btn btn-secondary">
                 <i class="fa fa-arrow-left me-1"></i> Retour
@@ -46,6 +50,29 @@
         <div class="alert alert-success alert-dismissible fade show">
             <i class="fa fa-check-circle me-2"></i>{{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if($inventaire->statut === 'brouillon' && $controle)
+        <div class="alert alert-warning">
+            <i class="fa fa-user-check me-2"></i>
+            <strong>Contrôle par une deuxième personne :</strong> {{ $inventaire->user->name }} a compté ;
+            un responsable ou un élu de l'ASACO valide l'écart et le justifie.
+            @if(auth()->id() === $inventaire->user_id)
+                Vous avez compté cet inventaire : vous ne pouvez pas le valider.
+            @endif
+            <div class="small mt-1">L'écart compté est appliqué au stock du jour de la validation : les ventes faites depuis le comptage sont conservées.</div>
+        </div>
+    @endif
+
+    @if($inventaire->statut === 'validé' && $inventaire->valide_par)
+        <div class="alert alert-success">
+            <i class="fa fa-check-double me-2"></i>
+            Compté par <strong>{{ $inventaire->user->name }}</strong>, validé par <strong>{{ $inventaire->validePar?->name }}</strong>
+            le {{ $inventaire->valide_at?->format('d/m/Y à H:i') }}.
+            @if($inventaire->justification_ecarts)
+                <div class="mt-1"><strong>Justification des écarts :</strong> {{ $inventaire->justification_ecarts }}</div>
+            @endif
         </div>
     @endif
 
@@ -94,6 +121,14 @@
     {{-- Barre de conformité --}}
     <div class="block block-rounded mb-4">
         <div class="block-content py-3">
+            @if($stats['excedents'] + $stats['manquants'] > 0)
+            <div class="mb-2">
+                <span class="fw-semibold">Valeur de l'écart (prix d'achat) :</span>
+                <span class="fw-bold {{ $valeurEcart < 0 ? 'text-danger' : 'text-info' }}">
+                    {{ $valeurEcart > 0 ? '+' : '' }}{{ number_format($valeurEcart, 0, ',', ' ') }} F CFA
+                </span>
+            </div>
+            @endif
             <div class="d-flex justify-content-between mb-1">
                 <span class="fw-semibold">Taux de conformité</span>
                 <span class="fw-bold {{ $stats['taux'] >= 80 ? 'text-success' : ($stats['taux'] >= 50 ? 'text-warning' : 'text-danger') }}">
@@ -169,11 +204,16 @@ $(document).ready(function () {
     });
 
     // Valider
-    @if($inventaire->statut === 'brouillon')
+    @if($peutValider)
     $('#btnValider').on('click', function () {
+        var avecJustification = {{ ($controle && ($stats['excedents'] + $stats['manquants']) > 0) ? 'true' : 'false' }};
         Swal.fire({
             title: 'Valider l\'inventaire ?',
-            html: '<strong>Attention :</strong> Les stocks de tous les médicaments ayant un écart seront mis à jour. Cette action est <u>irréversible</u>.',
+            html: '<strong>Attention :</strong> Les stocks de tous les médicaments ayant un écart seront mis à jour. Cette action est <u>irréversible</u>.'
+                + (avecJustification ? '<br><br>{{ $stats['excedents'] + $stats['manquants'] }} médicament(s) ont un écart : expliquez-le.' : ''),
+            input: avecJustification ? 'textarea' : undefined,
+            inputPlaceholder: 'Justification des écarts (casse, péremption, erreur de sortie…)',
+            inputValidator: avecJustification ? function (v) { if (!v || v.trim().length < 5) { return 'La justification est obligatoire.'; } } : undefined,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#198754',
@@ -185,7 +225,7 @@ $(document).ready(function () {
                 $.ajax({
                     url: '{{ route('inventaires.valider', $inventaire->uuid) }}',
                     type: 'POST',
-                    data: { _token: '{{ csrf_token() }}' },
+                    data: { _token: '{{ csrf_token() }}', justification: result.value || '' },
                     success: function (r) {
                         if (r.success) {
                             Swal.fire('Validé !', r.message, 'success').then(() => location.reload());

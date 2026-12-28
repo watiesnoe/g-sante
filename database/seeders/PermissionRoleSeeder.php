@@ -117,6 +117,8 @@ class PermissionRoleSeeder extends Seeder
             'stock.familles'                     => 'Gérer les familles de médicaments',
             'stock.unites'                       => 'Gérer les unités de mesure',
             'stock.inventaire'                   => 'Réaliser et valider les inventaires',
+            'stock.signer_reception'             => 'Signer une réception de médicaments (commission de réception)',
+            'stock.valider_inventaire'           => 'Valider l\'écart d\'un inventaire compté par un autre',
             'achats.demander'                    => 'Préparer une proposition de commande (pharmacie)',
             'achats.approuver'                   => 'Approuver ou rejeter une proposition de commande',
             'stock.requisition'                  => 'Demander des produits à la pharmacie (réquisition d\'un service)',
@@ -254,7 +256,7 @@ class PermissionRoleSeeder extends Seeder
             'maternity.view',
             'infectiologie.view',
             'stock.view', 'stock.medicaments', 'stock.fournisseurs', 'stock.commandes', 'stock.receptions',
-            'stock.unites', 'stock.inventaire',
+            'stock.unites', 'stock.inventaire', 'stock.signer_reception', 'stock.valider_inventaire',
             'paiements.view', 'paiements.create', 'caisse.view',
             'assurances.view', 'assurances.create', 'assurances.edit',
             'fournisseurs.view', 'fournisseurs.create', 'fournisseurs.edit',
@@ -569,11 +571,18 @@ class PermissionRoleSeeder extends Seeder
             return;
         }
 
-        Role::firstOrCreate(['name' => 'president_asaco', 'guard_name' => 'web'], ['libelle' => 'Président de l\'ASACO'])
-            ->syncPermissions(['dashboard.view', 'asaco.view', 'caisse.livre', 'depenses.view', 'depenses.valider', 'budget.view']);
-
+        $president = ['dashboard.view', 'asaco.view', 'caisse.livre', 'depenses.view', 'depenses.valider', 'budget.view',
+            // Commission de réception et contrôle des écarts d'inventaire du dépôt
+            'stock.signer_reception', 'stock.valider_inventaire'];
         // Reçoit les recettes (valide les clôtures de caisse), dépose en banque, clôture le mois
+        $tresorier = [...$president, 'caisse.view', 'caisse.valider_cloture', 'caisse.annuler'];
+
+        // Une migration plus ancienne peut appeler ceci avant que les permissions récentes n'existent
+        $existantes = Permission::whereIn('name', [...$president, ...$tresorier])->pluck('name')->all();
+
+        Role::firstOrCreate(['name' => 'president_asaco', 'guard_name' => 'web'], ['libelle' => 'Président de l\'ASACO'])
+            ->syncPermissions(array_values(array_intersect($president, $existantes)));
         Role::firstOrCreate(['name' => 'tresorier_asaco', 'guard_name' => 'web'], ['libelle' => 'Trésorier de l\'ASACO'])
-            ->syncPermissions(['dashboard.view', 'asaco.view', 'caisse.view', 'caisse.livre', 'caisse.valider_cloture', 'caisse.annuler', 'depenses.view', 'depenses.valider', 'budget.view']);
+            ->syncPermissions(array_values(array_intersect($tresorier, $existantes)));
     }
 }
