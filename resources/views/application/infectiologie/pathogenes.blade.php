@@ -112,7 +112,7 @@
                                         </div>
                                         <div>
                                             <div class="fw-bold small text-dark">{{ $p->protocole->traitement_principal }}</div>
-                                            <div class="text-muted" style="font-size: 0.75rem;">{{ Str::limit($p->protocole->posologie_principale, 40) }}</div>
+                                            <div class="text-muted" style="font-size: .875rem;">{{ Str::limit($p->protocole->posologie_principale, 40) }}</div>
                                         </div>
                                     </div>
                                 @else
@@ -150,7 +150,7 @@
     .bg-soft-warning { background-color: var(--soft-warning); }
 
     .small-badge {
-        font-size: 0.7rem;
+        font-size: .875rem;
         padding: 4px 8px;
         font-weight: 500;
         letter-spacing: 0.2px;
@@ -163,7 +163,7 @@
     #pathogensTable_wrapper .dataTables_filter { display: none; } /* Hide default filter to use custom search box */
     
     #pathogensTable thead th {
-        font-size: 0.75rem;
+        font-size: .875rem;
         text-transform: uppercase;
         letter-spacing: 0.5px;
         color: #7f8c8d;

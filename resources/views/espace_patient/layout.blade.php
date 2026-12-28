@@ -12,28 +12,28 @@
         :root { --bleu: #0a3366; --bleu-clair: #e8f1f7; --texte: #1d2733; --gris: #6b7684; --fond: #f5f7f9; --bord: #dde3e9;
                 --vert: #1e7e34; --rouge: #b42318; --orange: #9a5b00; }
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 16px; line-height: 1.45; color: var(--texte); background: var(--fond); }
+        body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 14px; line-height: 1.45; color: var(--texte); background: var(--fond); }
         header { background: var(--bleu); color: #fff; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         header a, header button { color: #fff; text-decoration: none; background: none; border: 0; font: inherit; cursor: pointer; padding: 0; }
         header .marque { font-weight: 700; letter-spacing: .3px; }
         main { max-width: 560px; margin: 0 auto; padding: 16px; }
         h1 { font-size: 1.3rem; margin: 4px 0 12px; }
-        h2 { font-size: 1.05rem; margin: 18px 0 8px; }
+        h2 { font-size: .875rem; margin: 18px 0 8px; }
         .carte { background: #fff; border: 1px solid var(--bord); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
         label { display: block; font-weight: 600; margin: 10px 0 4px; }
         input, select, textarea { width: 100%; font: inherit; padding: 11px 12px; border: 1px solid var(--bord); border-radius: 8px; background: #fff; }
         input:focus, select:focus, textarea:focus { outline: 2px solid var(--bleu); outline-offset: 1px; }
         .btn { display: inline-block; width: 100%; text-align: center; font: inherit; font-weight: 600; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; text-decoration: none; cursor: pointer; margin-top: 12px; }
         .btn.sec { background: #fff; color: var(--bleu); }
-        .btn.petit { width: auto; padding: 8px 12px; margin-top: 8px; font-size: .92rem; }
+        .btn.petit { width: auto; padding: 8px 12px; margin-top: 8px; font-size: .875rem; }
         .btn.danger { background: #fff; color: var(--rouge); border-color: var(--rouge); }
         .ligne { display: flex; gap: 8px; flex-wrap: wrap; }
-        .aide { color: var(--gris); font-size: .9rem; }
+        .aide { color: var(--gris); font-size: .875rem; }
         .alerte { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; }
         .alerte.info { background: var(--bleu-clair); }
         .alerte.erreur { background: #fdecea; color: var(--rouge); }
         .alerte.demo { background: #fff4e5; color: var(--orange); border: 1px dashed var(--orange); }
-        .badge { display: inline-block; font-size: .8rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--bleu-clair); color: var(--bleu); }
+        .badge { display: inline-block; font-size: .875rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--bleu-clair); color: var(--bleu); }
         .badge.confirmee { background: #e6f4ea; color: var(--vert); }
         .badge.refusee, .badge.conflit { background: #fdecea; color: var(--rouge); }
         .badge.annulee { background: #eceff2; color: var(--gris); }
@@ -46,8 +46,9 @@
         .creneaux input:focus-visible + span { outline: 2px solid var(--bleu); }
         a.carte { display: block; color: inherit; text-decoration: none; }
         .vide { text-align: center; color: var(--gris); padding: 24px 8px; }
-        footer { text-align: center; color: var(--gris); font-size: .8rem; padding: 24px 16px; }
+        footer { text-align: center; color: var(--gris); font-size: .875rem; padding: 24px 16px; }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/lisibilite.css') }}?v=4"><!-- texte à 14 px, comme le reste de l'application -->
 </head>
 <body>
     <header>

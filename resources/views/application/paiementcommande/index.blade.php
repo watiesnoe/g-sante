@@ -283,7 +283,7 @@
         }
 
         .badge {
-            font-size: 0.75rem;
+            font-size: .875rem;
             padding: 0.45em 0.7em;
         }
     </style>

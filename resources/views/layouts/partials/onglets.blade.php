@@ -26,7 +26,7 @@
         .menu-onglet:hover { opacity: 1; }
         .menu-onglet.active { opacity: 1; color: var(--bs-primary, #0665d0); border-bottom-color: currentColor; }
         .menu-categorie-titre {
-            font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+            font-size: .875rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
             opacity: .55; padding: .75rem .625rem .25rem;
         }
         .sidebar-mini .menu-categorie-titre { display: none; }

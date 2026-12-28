@@ -3,6 +3,7 @@
 <head>
     <title>Installation terminée — G-SANTÉ</title>
     @include('installation._entete')
+    <link rel="stylesheet" href="{{ asset('css/lisibilite.css') }}?v=4"><!-- texte à 14 px, comme le reste de l'application -->
 </head>
 <body>
 <main class="cadre">

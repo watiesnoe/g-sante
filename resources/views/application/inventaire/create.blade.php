@@ -16,7 +16,7 @@
     }
     .cat-selector-label {
         font-weight: 600;
-        font-size: 0.82rem;
+        font-size: .875rem;
         color: #475569;
         white-space: nowrap;
         display: flex;
@@ -36,7 +36,7 @@
         transform: translateY(-50%);
         color: #2c7fb8;
         pointer-events: none;
-        font-size: 0.85rem;
+        font-size: .875rem;
     }
     .cat-select-wrapper .cat-arrow {
         position: absolute;
@@ -45,7 +45,7 @@
         transform: translateY(-50%);
         color: #94a3b8;
         pointer-events: none;
-        font-size: 0.8rem;
+        font-size: .875rem;
         transition: transform .2s;
     }
     #catDropdown {
@@ -56,7 +56,7 @@
         border: 1.5px solid #cbd5e1;
         border-radius: 10px;
         background: #fff;
-        font-size: 0.85rem;
+        font-size: .875rem;
         font-weight: 500;
         color: #1e293b;
         cursor: pointer;
@@ -88,7 +88,7 @@
         align-items: center;
         gap: 8px;
         font-weight: 600;
-        font-size: 0.88rem;
+        font-size: .875rem;
         color: #2c7fb8;
     }
     .cat-pill-count {
@@ -96,7 +96,7 @@
         color: #fff;
         border-radius: 12px;
         padding: 2px 10px;
-        font-size: 0.75rem;
+        font-size: .875rem;
         font-weight: 700;
     }
 
@@ -115,7 +115,7 @@
     }
     .summary-stat { min-width: 90px; text-align: center; }
     .summary-stat .num { font-size: 1.5rem; font-weight: 700; line-height: 1; }
-    .summary-stat .lbl { font-size: 0.72rem; color: #64748b; text-transform: uppercase; letter-spacing: .5px; }
+    .summary-stat .lbl { font-size: .875rem; color: #64748b; text-transform: uppercase; letter-spacing: .5px; }
 
     .stock-reel-input { min-width: 100px; }
 
@@ -132,7 +132,7 @@
         top: 50%;
         transform: translateY(-50%);
         color: #94a3b8;
-        font-size: 0.82rem;
+        font-size: .875rem;
         pointer-events: none;
         transition: color .2s;
     }
@@ -145,7 +145,7 @@
         top: 50%;
         transform: translateY(-50%);
         color: #94a3b8;
-        font-size: 0.78rem;
+        font-size: .875rem;
         cursor: pointer;
         display: none;
         border: none;
@@ -161,7 +161,7 @@
         border: 1.5px solid #cbd5e1;
         border-radius: 10px;
         background: #fff;
-        font-size: 0.85rem;
+        font-size: .875rem;
         color: #1e293b;
         outline: none;
         transition: border-color .2s, box-shadow .2s;
@@ -174,7 +174,7 @@
 
     /* badge résultat recherche */
     #searchResultBadge {
-        font-size: 0.78rem;
+        font-size: .875rem;
         white-space: nowrap;
     }
 </style>

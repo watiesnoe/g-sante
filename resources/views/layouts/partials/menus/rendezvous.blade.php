@@ -16,7 +16,7 @@
         @if(auth()->user()->hasRole(['super_admin', 'superadmin', 'admin', 'medecin']) || auth()->user()->can('rendezvous.create'))
         <li class="nav-main-item">
             <a class="nav-main-link" href="{{ route('emploi-du-temps.index') }}">
-                <i class="nav-main-link-icon fa fa-clock" style="font-size:.85rem;"></i>
+                <i class="nav-main-link-icon fa fa-clock" style="font-size:.875rem;"></i>
                 <span class="nav-main-link-name">Emploi du Temps</span>
             </a>
         </li>

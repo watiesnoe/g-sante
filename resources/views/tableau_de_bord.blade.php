@@ -6,7 +6,7 @@
     <style>
         .tdb-entete { background: linear-gradient(135deg, #1c61e7 0%, #0d2e6e 100%); color: #fff; border-radius: 14px; padding: 22px 26px; }
         .tdb-entete h1 { color: #fff; font-size: 1.55rem; font-weight: 800; margin: 0; }
-        .tdb-entete .badge-profil { background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .28); border-radius: 999px; padding: 4px 12px; font-size: .82rem; font-weight: 600; }
+        .tdb-entete .badge-profil { background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .28); border-radius: 999px; padding: 4px 12px; font-size: .875rem; font-weight: 600; }
         .tdb-tuile { border-radius: 12px; border-left: 4px solid var(--tdb-couleur); transition: transform .12s, box-shadow .12s; height: 100%; }
         .tdb-tuile:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, .08); }
         .tdb-tuile .valeur { font-size: 1.7rem; font-weight: 800; line-height: 1.1; }
@@ -18,7 +18,7 @@
         .tdb-barres { display: flex; align-items: flex-end; gap: 10px; height: 150px; padding-top: 10px; }
         .tdb-barres .col-jour { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
         .tdb-barres .barre { width: 100%; max-width: 38px; border-radius: 6px 6px 0 0; background: #1c61e7; min-height: 3px; }
-        .tdb-barres .etiquette { font-size: .75rem; color: #64748b; white-space: nowrap; }
+        .tdb-barres .etiquette { font-size: .875rem; color: #64748b; white-space: nowrap; }
         .tdb-raccourci { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(0, 0, 0, .08); color: inherit; text-decoration: none; transition: background .12s, border-color .12s; }
         .tdb-raccourci:hover { background: rgba(28, 97, 231, .06); border-color: rgba(28, 97, 231, .35); color: inherit; }
         .tdb-raccourci i { color: #1c61e7; width: 20px; text-align: center; }

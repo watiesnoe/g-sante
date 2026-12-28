@@ -10,6 +10,7 @@
         table { width: 100%; border-collapse: collapse; margin: 12px 0; } th, td { text-align: left; padding: 8px; border-bottom: 1px solid #dde3e9; }
         .total { font-size: 18px; font-weight: 700; } .imprimer { margin-top: 20px; } @media print { .imprimer { display: none; } }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/lisibilite.css') }}?v=4"><!-- texte à 14 px, comme le reste de l'application -->
 </head>
 <body>
     @php $a = $paiement->abonnement; @endphp

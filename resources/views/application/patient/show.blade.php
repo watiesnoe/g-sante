@@ -596,7 +596,7 @@
             color: rgba(255, 255, 255, 0.75) !important;
             /* Blanc translucide pour les inactifs */
             font-weight: 600 !important;
-            font-size: 0.85rem !important;
+            font-size: .875rem !important;
             border: none !important;
             transition: all 0.2s ease;
         }

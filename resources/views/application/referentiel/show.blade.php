@@ -5,8 +5,8 @@
 @section('styles')
     <style>
         .fiche-texte { white-space: pre-line; }
-        .fiche-tableau { white-space: pre; font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: .85rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; overflow-x: auto; }
-        .fiche-rubrique h3 { font-size: 1rem; font-weight: 700; color: #1c61e7; margin-bottom: .5rem; }
+        .fiche-tableau { white-space: pre; font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: .875rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; overflow-x: auto; }
+        .fiche-rubrique h3 { font-size: .875rem; font-weight: 700; color: #1c61e7; margin-bottom: .5rem; }
     </style>
 @endsection
 

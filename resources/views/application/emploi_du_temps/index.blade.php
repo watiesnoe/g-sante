@@ -29,7 +29,7 @@
         background: #fff;
         color: var(--edt-text);
         font-weight: 600;
-        font-size: .85rem;
+        font-size: .875rem;
         cursor: pointer;
         transition: all .25s;
         position: relative;
@@ -48,7 +48,7 @@
         color: #fff;
         border-radius: 50%;
         width: 20px; height: 20px;
-        font-size: .7rem;
+        font-size: .875rem;
         display: flex; align-items: center; justify-content: center;
         font-weight: 700;
     }
@@ -100,8 +100,8 @@
         flex-shrink: 0;
     }
     .medecin-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-    .medecin-info h6 { margin: 0; font-size: 1rem; font-weight: 700; }
-    .medecin-info small { opacity: .8; font-size: .78rem; }
+    .medecin-info h6 { margin: 0; font-size: .875rem; font-weight: 700; }
+    .medecin-info small { opacity: .8; font-size: .875rem; }
 
     /* ── Créneaux ── */
     .creneaux-list { padding: 1rem 1.2rem; }
@@ -114,7 +114,7 @@
         background: var(--edt-light);
         border-left: 4px solid var(--edt-secondary);
         margin-bottom: .5rem;
-        font-size: .82rem;
+        font-size: .875rem;
         transition: background .2s;
     }
     .creneau-item:hover { background: #deedf9; }
@@ -125,7 +125,7 @@
         color: var(--edt-primary);
         border-radius: 5px;
         padding: 2px 7px;
-        font-size: .75rem;
+        font-size: .875rem;
         font-weight: 600;
     }
 
@@ -138,12 +138,12 @@
     .no-disponible i { font-size: 3rem; margin-bottom: .75rem; }
 
     /* ── Vue tableau (vue par médecin) ── */
-    .table-edt th, .table-edt td { vertical-align: middle; font-size: .83rem; }
+    .table-edt th, .table-edt td { vertical-align: middle; font-size: .875rem; }
     .jour-pill {
         display: inline-block;
         padding: 3px 10px;
         border-radius: 12px;
-        font-size: .78rem;
+        font-size: .875rem;
         font-weight: 600;
         background: var(--edt-light);
         color: var(--edt-primary);
@@ -229,7 +229,7 @@
                     onclick="switchDay({{ $num }})"
                 >
                     {{ $nom }}
-                    @if($isToday)<span style="font-size:.7rem;opacity:.8;"> (auj.)</span>@endif
+                    @if($isToday)<span style="font-size:.875rem;opacity:.8;"> (auj.)</span>@endif
                     @if($count > 0)<span class="badge-count">{{ $count }}</span>@endif
                 </button>
             @endforeach
@@ -273,10 +273,10 @@
                                     </div>
                                     @if(Auth::user()->hasRole(['admin','super_admin','superadmin']))
                                     <div class="ms-auto d-flex gap-1">
-                                        <button class="btn btn-sm btn-outline-info p-1" style="font-size:.7rem;" onclick="editCreneau({{ $creneau->id }})" title="Modifier">
+                                        <button class="btn btn-sm btn-outline-info p-1" style="font-size:.875rem;" onclick="editCreneau({{ $creneau->id }})" title="Modifier">
                                             <i class="fa fa-pencil-alt"></i>
                                         </button>
-                                        <button class="btn btn-sm btn-outline-danger p-1" style="font-size:.7rem;" onclick="deleteCreneau({{ $creneau->id }})" title="Supprimer">
+                                        <button class="btn btn-sm btn-outline-danger p-1" style="font-size:.875rem;" onclick="deleteCreneau({{ $creneau->id }})" title="Supprimer">
                                             <i class="fa fa-trash"></i>
                                         </button>
                                     </div>
@@ -339,7 +339,7 @@
                                                 @if($medecin->photo)
                                                     <img src="{{ asset('storage/'.$medecin->photo) }}" class="rounded-circle" width="36" height="36" style="object-fit:cover;">
                                                 @else
-                                                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width:36px;height:36px;font-size:.85rem;font-weight:700;background:var(--edt-primary)!important;">
+                                                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width:36px;height:36px;font-size:.875rem;font-weight:700;background:var(--edt-primary)!important;">
                                                         {{ strtoupper(substr($medecin->prenom,0,1).substr($medecin->nom,0,1)) }}
                                                     </div>
                                                 @endif

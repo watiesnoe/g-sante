@@ -17,6 +17,7 @@
         .btn-primary { background: linear-gradient(135deg, #1c61e7, #154cbd); border: none; border-radius: 12px; padding: 12px; font-weight: 600; width: 100%; }
         .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(28, 97, 231, 0.3); }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/lisibilite.css') }}?v=4"><!-- texte à 14 px, comme le reste de l'application -->
 </head>
 <body>
 

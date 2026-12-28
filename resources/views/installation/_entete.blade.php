@@ -13,14 +13,14 @@
     .entete h1 { font-size: 1.6rem; font-weight: 800; margin: 14px 0 4px; }
     .entete p { color: var(--gris); margin: 0; }
     fieldset { border: 1px solid var(--bord); border-radius: 12px; padding: 18px 20px 6px; margin-bottom: 20px; }
-    legend { float: none; width: auto; padding: 0 8px; font-size: 1rem; font-weight: 700; color: var(--bleu-fonce); }
-    .form-label { font-weight: 600; color: #475569; font-size: .92rem; }
+    legend { float: none; width: auto; padding: 0 8px; font-size: .875rem; font-weight: 700; color: var(--bleu-fonce); }
+    .form-label { font-weight: 600; color: #475569; font-size: .875rem; }
     .form-control, .form-select { border-radius: 10px; padding: 10px 12px; }
-    .aide { color: var(--gris); font-size: .85rem; }
-    .bouton { width: 100%; border: 0; border-radius: 12px; padding: 14px; font-weight: 700; font-size: 1.05rem; color: #fff; background: linear-gradient(135deg, var(--bleu), #154cbd); text-decoration: none; display: block; text-align: center; }
+    .aide { color: var(--gris); font-size: .875rem; }
+    .bouton { width: 100%; border: 0; border-radius: 12px; padding: 14px; font-weight: 700; font-size: .875rem; color: #fff; background: linear-gradient(135deg, var(--bleu), #154cbd); text-decoration: none; display: block; text-align: center; }
     .bouton:hover { color: #fff; box-shadow: 0 10px 25px rgba(28, 97, 231, .3); }
     .bouton:disabled { opacity: .75; cursor: wait; }
-    .message { border-radius: 12px; padding: 12px 14px; margin-bottom: 20px; font-size: .94rem; }
+    .message { border-radius: 12px; padding: 12px 14px; margin-bottom: 20px; font-size: .875rem; }
     .message.erreur { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
     .message.info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
     .adresse { font-family: ui-monospace, Consolas, monospace; font-size: 1.25rem; font-weight: 700; background: var(--fond); border: 1px dashed var(--bleu); border-radius: 10px; padding: 10px 14px; display: inline-block; margin: 4px 0; user-select: all; }

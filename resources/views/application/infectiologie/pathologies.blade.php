@@ -93,7 +93,7 @@
                             data-nom="{{ $p->nom }}"
                             title="Supprimer cette pathologie"
                             style="width:32px;height:32px;padding:0;line-height:32px;">
-                        <i class="fas fa-trash-alt" style="font-size:.75rem;"></i>
+                        <i class="fas fa-trash-alt" style="font-size:.875rem;"></i>
                     </button>
                 </div>
 
@@ -137,7 +137,7 @@
                     <p class="small text-muted mb-3 line-clamp-2">{{ $p->description ?: 'Aucune description disponible pour cette pathologie.' }}</p>
 
                     <div class="mb-3">
-                        <h6 class="text-uppercase small fw-bold text-secondary mb-2" style="font-size: 0.65rem;">
+                        <h6 class="text-uppercase small fw-bold text-secondary mb-2" style="font-size: .875rem;">
                             <i class="fas fa-thermometer-half me-1"></i> Symptômes Clés
                         </h6>
                         <div class="d-flex flex-wrap gap-1">

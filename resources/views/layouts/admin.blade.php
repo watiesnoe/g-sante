@@ -21,7 +21,7 @@
         .admin-rail a:hover, .admin-rail a.active { background: rgba(255,255,255,.12); color: #fff; }
         .admin-rail .logo { margin-bottom: 14px; }
         .admin-rail .bas { margin-top: auto; }
-        .admin-fil { font-size: .95rem; }
+        .admin-fil { font-size: .875rem; }
         /* Contenu sur toute la largeur, menu Administration collé à la barre d'icônes */
         .admin-plateforme #main-container .content { max-width: none; }
     </style>
@@ -59,7 +59,7 @@
                 <button type="button" class="btn btn-sm btn-alt-secondary" id="pleinEcran" title="Plein écran"><i class="fa fa-fw fa-expand"></i></button>
                 <div class="dropdown d-inline-block">
                     <button type="button" class="btn btn-sm btn-alt-secondary d-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <span class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center fw-bold" style="width:26px;height:26px;font-size:.8rem">{{ mb_strtoupper(mb_substr(auth()->user()->prenom ?? auth()->user()->name, 0, 1)) }}</span>
+                        <span class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center fw-bold" style="width:26px;height:26px;font-size:.875rem">{{ mb_strtoupper(mb_substr(auth()->user()->prenom ?? auth()->user()->name, 0, 1)) }}</span>
                         <span class="d-none d-sm-inline">{{ auth()->user()->prenom ?? auth()->user()->name }}</span>
                     </button>
                     <div class="dropdown-menu dropdown-menu-end p-0">

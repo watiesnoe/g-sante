@@ -85,13 +85,13 @@
             }
             .table th {
                 font-weight: 600;
-                font-size: 12px !important;
+                font-size: 14px !important;
                 text-transform: uppercase;
                 letter-spacing: 0.5px;
                 color: #6c757d;
             }
             .table td {
-                font-size: 12px !important;
+                font-size: 14px !important;
                 vertical-align: middle;
             }
             .table tbody tr {
@@ -146,7 +146,7 @@
                 color: #edf2f7 !important;
             }
             .block-content {
-                font-size: 12px !important;
+                font-size: 14px !important;
             }
 
             /* DataTables Premium Styling */
@@ -164,7 +164,7 @@
                 border-radius: 50% !important;
                 border: 1px solid transparent !important;
                 transition: all 0.2s ease !important;
-                font-size: 0.85rem !important;
+                font-size: .875rem !important;
                 width: 38px !important;
                 height: 38px !important;
                 padding: 0 !important;
@@ -223,7 +223,7 @@
                 margin-left: 0.5rem !important;
                 outline: none !important;
                 transition: all 0.2s ease !important;
-                font-size: 0.85rem !important;
+                font-size: .875rem !important;
             }
 
             .dataTables_wrapper .dataTables_filter input:focus {
@@ -235,7 +235,7 @@
             /* Global btn-sm padding/sizing */
             .btn-sm {
                 padding: 0.35rem 0.8rem !important;
-                font-size: 0.825rem !important;
+                font-size: .875rem !important;
                 border-radius: 0.3rem !important;
             }
 
@@ -243,11 +243,11 @@
                 border: 1px solid #e2e8f0 !important;
                 border-radius: 6px !important;
                 padding: 0.3rem 2rem 0.3rem 0.6rem !important;
-                font-size: 0.85rem !important;
+                font-size: .875rem !important;
             }
 
             .dataTables_wrapper .dataTables_info {
-                font-size: 0.85rem !important;
+                font-size: .875rem !important;
                 color: #64748b !important;
                 padding-top: 1rem !important;
                 text-align: center !important;
@@ -397,7 +397,7 @@
         }
 
         .user-info p {
-            font-size: 0.85rem;
+            font-size: .875rem;
             opacity: 0.8;
         }
 
@@ -420,7 +420,7 @@
             color: rgba(255, 255, 255, 0.85);
             text-decoration: none;
             transition: all 0.3s;
-            font-size: 0.95rem;
+            font-size: .875rem;
             font-weight: 500;
         }
 
@@ -443,12 +443,12 @@
             color: white;
             border-radius: 10px;
             padding: 2px 8px;
-            font-size: 0.75rem;
+            font-size: .875rem;
         }
 
         .menu-divider {
             padding: 15px 25px 5px;
-            font-size: 0.8rem;
+            font-size: .875rem;
             text-transform: uppercase;
             opacity: 0.6;
             letter-spacing: 1px;
@@ -492,7 +492,7 @@
             border: 1px solid var(--border);
             border-radius: 8px;
             width: 300px;
-            font-size: 0.9rem;
+            font-size: .875rem;
             background-color: white;
         }
 
@@ -527,7 +527,7 @@
             border-radius: 50%;
             width: 18px;
             height: 18px;
-            font-size: 0.7rem;
+            font-size: .875rem;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -581,7 +581,7 @@
 
         .stat-info p {
             color: var(--gray);
-            font-size: 0.9rem;
+            font-size: .875rem;
         }
 
         /* Content Sections */
@@ -621,7 +621,7 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            font-size: 0.9rem;
+            font-size: .875rem;
         }
 
         .btn-primary {
@@ -678,7 +678,7 @@
             background-color: var(--light);
             color: var(--gray);
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: .875rem;
         }
 
         tr:hover {
@@ -701,23 +701,23 @@
             justify-content: center;
             color: white;
             font-weight: bold;
-            font-size: 0.9rem;
+            font-size: .875rem;
         }
 
         .patient-info h4 {
-            font-size: 0.95rem;
+            font-size: .875rem;
             margin-bottom: 3px;
         }
 
         .patient-info p {
-            font-size: 0.8rem;
+            font-size: .875rem;
             color: var(--gray);
         }
 
         .badge {
             padding: 6px 12px;
             border-radius: 20px;
-            font-size: 0.8rem;
+            font-size: .875rem;
             font-weight: 500;
         }
 
@@ -748,7 +748,7 @@
 
         .btn-sm {
             padding: 6px 10px;
-            font-size: 0.8rem;
+            font-size: .875rem;
             border-radius: 6px;
         }
 
@@ -805,7 +805,7 @@
             font-weight: 600;
             margin-bottom: 10px;
             color: var(--gray);
-            font-size: 0.9rem;
+            font-size: .875rem;
         }
 
         .calendar-day {
@@ -815,7 +815,7 @@
             border-radius: 8px;
             background-color: white;
             overflow-y: auto;
-            font-size: 0.85rem;
+            font-size: .875rem;
         }
 
         .calendar-day.other-month {
@@ -829,7 +829,7 @@
         }
 
         .calendar-event {
-            font-size: 0.7rem;
+            font-size: .875rem;
             background-color: var(--primary);
             color: white;
             padding: 2px 5px;
@@ -879,11 +879,11 @@
         }
 
         .emergency-patient h4 {
-            font-size: 1rem;
+            font-size: .875rem;
         }
 
         .emergency-info {
-            font-size: 0.85rem;
+            font-size: .875rem;
             opacity: 0.9;
         }
 
