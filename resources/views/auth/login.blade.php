@@ -188,6 +188,7 @@
                     <ul>
                         <li><i class="fa fa-house-medical" aria-hidden="true"></i>Cabinet</li>
                         <li><i class="fa fa-clinic-medical" aria-hidden="true"></i>Clinique</li>
+                        <li><i class="fa fa-people-roof" aria-hidden="true"></i>CSCom</li>
                         <li><i class="fa fa-hospital" aria-hidden="true"></i>CSRéf</li>
                         <li><i class="fa fa-hospital-user" aria-hidden="true"></i>Hôpital</li>
                     </ul>
