@@ -23,8 +23,8 @@ class ConfigurationController extends Controller
             return DataTables::of($services)
                 ->addIndexColumn() // Numéro de ligne
                 ->addColumn('actions', function ($row) {
-                    $edit   = '<a href="'.route('service_medicals.edit', $row->id).'" class="btn btn-sm btn-outline-info" title="Modifier"><i class="fa fa-pencil-alt"></i></a>';
-                    $delete = '<button type="button" class="btn btn-sm btn-outline-danger delete-btn" data-url="'.route('service_medicals.destroy', $row->id).'" title="Supprimer"><i class="fa fa-trash"></i></button>';
+                    $edit   = '<a href="'.route('services.edit', $row).'" class="btn btn-sm btn-outline-info" title="Modifier"><i class="fa fa-pencil-alt"></i></a>';
+                    $delete = '<button type="button" class="btn btn-sm btn-outline-danger delete-btn" data-url="'.route('services.destroy', $row).'" title="Supprimer"><i class="fa fa-trash"></i></button>';
                     
                     return '<div class="d-flex align-items-center justify-content-center gap-1">' . $edit . $delete . '</div>';
                 })

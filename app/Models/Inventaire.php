@@ -21,11 +21,22 @@ class Inventaire extends Model
         'observations',
         'statut',
         'user_id',
+        'valeur_ecart',
+        'justification_ecarts',
+        'valide_par',
+        'valide_at',
     ];
 
     protected $casts = [
         'date_inventaire' => 'date',
+        'valeur_ecart'    => 'float',
+        'valide_at'       => 'datetime',
     ];
+
+    public function validePar()
+    {
+        return $this->belongsTo(User::class, 'valide_par');
+    }
 
     public function user()
     {

@@ -99,15 +99,15 @@
                         </td>
                         <td data-order="{{ $c['debut']->timestamp }}">
                             <div class="text-dark small fw-bold">{{ $c['debut']->format('d/m/Y') }}</div>
-                            <div class="text-muted" style="font-size: 0.7rem;">{{ $c['nb_consultations'] }} consultation(s)</div>
+                            <div class="text-muted" style="font-size: .875rem;">{{ $c['nb_consultations'] }} consultation(s)</div>
                         </td>
                         <td>
                             <div class="small text-dark fw-semibold">{{ Str::limit($c['protocole']->traitement_principal ?? 'Non défini', 40) }}</div>
-                            <div class="small text-muted fst-italic" style="font-size: 0.7rem;">{{ Str::limit($c['protocole']->posologie_principale ?? '', 50) }}</div>
+                            <div class="small text-muted fst-italic" style="font-size: .875rem;">{{ Str::limit($c['protocole']->posologie_principale ?? '', 50) }}</div>
                         </td>
                         <td data-order="{{ $c['dernier_contact']->timestamp }}">
                             <div class="small fw-bold">{{ $c['dernier_contact']->format('d/m/Y') }}</div>
-                            <div class="text-muted" style="font-size: 0.7rem;">{{ $c['dernier_contact']->locale('fr')->diffForHumans() }} · {{ $c['nb_suivis'] }} suivi(s)</div>
+                            <div class="text-muted" style="font-size: .875rem;">{{ $c['dernier_contact']->locale('fr')->diffForHumans() }} · {{ $c['nb_suivis'] }} suivi(s)</div>
                         </td>
                         <td data-order="{{ $c['prochain_rdv']?->timestamp ?? 0 }}">
                             @if($c['prochain_rdv'])
@@ -142,7 +142,7 @@
     #suiviTable_wrapper .dataTables_filter input { margin-left: .5rem; }
     #suiviTable_wrapper .dataTables_length select { margin: 0 .5rem; }
     .min-w-0 { min-width: 0; }
-    .suivi-table { font-size: .85rem; }
+    .suivi-table { font-size: .875rem; }
     .suivi-table td, .suivi-table th { white-space: normal; }
     .suivi-table th:nth-child(n+5), .suivi-table td:nth-child(n+5) { white-space: nowrap; }
     .bg-soft-primary { background-color: rgba(6, 101, 208, 0.1); }
@@ -151,7 +151,7 @@
     .bg-soft-secondary { background-color: #f1f4f8; }
     .bg-soft-info { background-color: rgba(13, 202, 240, 0.1); }
     .icon-box { width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
-    .avatar { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.85rem; }
+    .avatar { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: .875rem; }
 </style>
 @endsection
 

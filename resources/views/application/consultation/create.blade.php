@@ -260,7 +260,7 @@
                                                             <div id="medsOptionsListe" class="list-group list-group-flush small"></div>
                                                         </div>
                                                         <a id="guideCliniqueLien" href="#" target="_blank" class="small d-block mb-1" style="display:none;"><i class="fas fa-book-open me-1"></i>Fiche complète dans le guide clinique</a>
-                                                        <div class="text-muted fst-italic" style="font-size:0.7rem;">Aide à la décision : vérifier le protocole national et l'état du patient.</div>
+                                                        <div class="text-muted fst-italic" style="font-size:.875rem;">Aide à la décision : vérifier le protocole national et l'état du patient.</div>
                                                         <div class="d-none" id="multiProtocolSelector">
                                                             <select id="selectProtocoleAlt"
                                                                 class="form-select form-select-sm mt-2"></select>
@@ -575,13 +575,13 @@
                                                 class="fas fa-check-circle me-1"></i>Interrogatoire</span>
                                         <button type="button" id="btnResetQuestions"
                                             class="btn btn-outline-secondary py-0 px-2"
-                                            style="font-size:0.65rem;">Réinitialiser</button>
+                                            style="font-size:.875rem;">Réinitialiser</button>
                                     </div>
                                     <div class="input-group input-group-sm">
                                         <span class="input-group-text bg-white border-end-0 py-0"><i
-                                                class="fas fa-search text-muted" style="font-size:0.7rem;"></i></span>
+                                                class="fas fa-search text-muted" style="font-size:.875rem;"></i></span>
                                         <input type="text" id="symptomSearch" class="form-control border-start-0 py-1"
-                                            placeholder="Rechercher..." style="font-size:0.8rem;">
+                                            placeholder="Rechercher..." style="font-size:.875rem;">
                                     </div>
                                 </div>
                                 <div class="overflow-auto" id="symptomListSidebar"
@@ -609,9 +609,9 @@
                                 <div class="p-2 border-bottom bg-light">
                                     <div class="input-group input-group-sm">
                                         <span class="input-group-text bg-white border-end-0 py-0"><i
-                                                class="fas fa-search text-muted" style="font-size:0.7rem;"></i></span>
+                                                class="fas fa-search text-muted" style="font-size:.875rem;"></i></span>
                                         <input type="text" id="atlasSearch" class="form-control border-start-0 py-1"
-                                            placeholder="Chercher une maladie..." style="font-size:0.8rem;">
+                                            placeholder="Chercher une maladie..." style="font-size:.875rem;">
                                     </div>
                                 </div>
                                 <div class="list-group list-group-flush overflow-auto" id="atlasList"
@@ -629,8 +629,8 @@
                                                         class="list-group-item-action px-2 py-2 flex-grow-1 select-atlas-maladie"
                                                         data-id="{{ $m->id }}">
                                                         <span class="fw-bold text-dark"
-                                                            style="font-size:0.8rem;">{{ $m->nom }}</span>
-                                                        <div class="text-muted text-truncate" style="font-size:0.65rem;">
+                                                            style="font-size:.875rem;">{{ $m->nom }}</span>
+                                                        <div class="text-muted text-truncate" style="font-size:.875rem;">
                                                             <i class="fas fa-pills me-1 text-success"></i>
                                                             {{ $m->protocole->traitement_principal }}
                                                         </div>
@@ -651,7 +651,7 @@
                             </div>
                         </div>
                         <div class="card-footer bg-light py-1 text-center">
-                            <small class="text-muted" style="font-size:0.6rem;">Symptômes → IA • Atlas → Ordonnance
+                            <small class="text-muted" style="font-size:.875rem;">Symptômes → IA • Atlas → Ordonnance
                                 auto</small>
                         </div>
                     </div>
@@ -800,6 +800,25 @@
             const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2500, timerProgressBar: true });
 
             const medicamentsList = @json($medicaments);
+
+            // Fiche du guide des médicaments (MSF) : lien ouvert dans un nouvel onglet,
+            // pour ne pas perdre la consultation en cours
+            const peutVoirFiche = @json(auth()->user()->can('referentiel.view'));
+            const urlFiche = @json(route('referentiel.show', '__FICHE__'));
+            function lienFiche(uuid, deconseille) {
+                if (!peutVoirFiche || !uuid) return '';
+                return `<a href="${urlFiche.replace('__FICHE__', encodeURIComponent(uuid))}" target="_blank" rel="noopener" class="lien-fiche small text-nowrap ${deconseille ? 'text-danger fw-bold' : ''}" title="Posologie, contre-indications et précautions (guide MSF)"><i class="fas fa-book-medical me-1"></i>${deconseille ? 'Fiche : déconseillé' : 'Fiche'}</a>`;
+            }
+            // Sous chaque médicament de l'ordonnance : lien vers sa fiche, mis à jour au changement
+            function majLiensFiches() {
+                $('#ordonnanceTable .selectMedicament').each(function() {
+                    let td = $(this).closest('td');
+                    td.find('.lien-fiche-bloc').remove();
+                    let med = medicamentsList.find(m => String(m.id) === String($(this).val()));
+                    let lien = med ? lienFiche(med.fiche_uuid, Number(med.fiche_deconseille) === 1) : '';
+                    if (lien) td.append(`<div class="lien-fiche-bloc mt-1">${lien}</div>`);
+                });
+            }
             const symptomeMaladieMap = @json($symptomeMaladieMap);
             const maladieSymptomesDetails = @json($maladieSymptomesDetails);
             const patientsInfos = @json(isset($patients) ? collect($patients)->mapWithKeys(fn($p) => [$p->id => ['age' => $p->age, 'genre' => $p->genre]]) : (object) []);
@@ -970,12 +989,12 @@
                                     <div class="card-body p-3">
                                         <div class="d-flex justify-content-between align-items-start mb-2">
                                             <h6 class="fw-bold text-dark mb-0 small">${escapeHtml(s.nom)}</h6>
-                                            <span class="badge bg-${color} rounded-pill" style="font-size: 0.65rem;">${s.score}%</span>
+                                            <span class="badge bg-${color} rounded-pill" style="font-size: .875rem;">${s.score}%</span>
                                         </div>
                                         <div class="progress mb-2" style="height:5px;"><div class="progress-bar ${prog} progress-bar-striped progress-bar-animated" style="width:${s.score}%"></div></div>
                                         <div class="d-flex justify-content-between align-items-center">
-                                            <small class="text-muted" style="font-size: 0.7rem;">${s.matchedCount}/${s.totalCount} signes</small>
-                                            <small class="text-primary fw-bold" style="font-size: 0.7rem;">Sélect. <i class="fas fa-check-circle ms-1"></i></small>
+                                            <small class="text-muted" style="font-size: .875rem;">${s.matchedCount}/${s.totalCount} signes</small>
+                                            <small class="text-primary fw-bold" style="font-size: .875rem;">Sélect. <i class="fas fa-check-circle ms-1"></i></small>
                                         </div>
                                     </div>
                                 </div>
@@ -1200,6 +1219,7 @@
                                 <div>
                                     <span class="fw-bold">${escapeHtml(m.dci || m.nom)}</span> ${stock} ${oms}
                                     ${m.id && m.nom !== m.dci ? `<div class="text-muted">${escapeHtml(m.nom)}</div>` : ''}
+                                    ${m.fiche ? `<div>${lienFiche(m.fiche.uuid, false)}</div>` : ''}
                                 </div>
                                 <button type="button" class="btn btn-sm btn-outline-success py-0 btn-ajouter-option" data-index="${i}" ${m.id ? '' : 'disabled title="Absent du stock de l\'établissement"'}><i class="fas fa-plus"></i></button>
                             </div>
@@ -1410,6 +1430,7 @@
             // 6. ORDONNANCE — AJOUT MANUEL / CALCULS / SUPPRESSION
             // ═══════════════════════════════════════════════════════════
             function updateMedicamentOptions() {
+                majLiensFiches();
                 let selected = [];
                 $('.selectMedicament').each(function() {
                     if ($(this).val()) selected.push($(this).val());
@@ -1472,6 +1493,7 @@
                 calculateTotals();
             });
             $(document).on('change', '.selectMedicament', updateMedicamentOptions);
+            majLiensFiches(); // lignes déjà présentes (modification d'une consultation)
 
 
             // ═══════════════════════════════════════════════════════════

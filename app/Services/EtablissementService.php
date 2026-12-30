@@ -29,6 +29,11 @@ class EtablissementService
 
             $etablissement->utilisateurs()->syncWithoutDetaching([Auth::id()]);
 
+            if ($etablissement->estCscom()) {
+                \App\Models\CompteCaisse::creerParDefaut($etablissement->id);
+                \App\Models\Asaco::sansCloisonnement()->firstOrCreate(['etablissement_id' => $etablissement->id], ['nom' => 'ASACO de '.$etablissement->nom]);
+            }
+
             if ($modele) {
                 $this->copierCatalogue($modele, $etablissement);
             }

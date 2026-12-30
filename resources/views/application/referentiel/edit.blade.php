@@ -4,7 +4,7 @@
 
 @section('styles')
     <style>
-        .fiche-tableau-edit { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: .85rem; white-space: pre; overflow-x: auto; }
+        .fiche-tableau-edit { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: .875rem; white-space: pre; overflow-x: auto; }
     </style>
 @endsection
 

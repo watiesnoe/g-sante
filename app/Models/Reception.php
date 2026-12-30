@@ -59,11 +59,19 @@ class Reception extends Model
         return $this->lignes->sum('quantite_recue');
     }
 
-    public function getStatutAttribute()
+    public const STATUTS = [
+        'a_signer' => 'En attente des signatures',
+        'validee'  => 'Entrée en stock',
+        'annulee'  => 'Annulée',
+    ];
+
+    public function signatures()
     {
-        if ($this->lignes->count() > 0) {
-            return 'Complète';
-        }
-        return 'En attente';
+        return $this->hasMany(SignatureReception::class)->oldest('id');
+    }
+
+    public function annulePar()
+    {
+        return $this->belongsTo(User::class, 'annule_par');
     }
 }

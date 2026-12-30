@@ -240,6 +240,21 @@ $(document).ready(function() {
             },
             error: function(xhr) {
                 let errors = xhr.responseJSON?.errors;
+                // EF-04.04 : allergie connue, on demande une confirmation explicite
+                if (xhr.status === 422 && errors?.allergie) {
+                    const form = $('#ordonnanceForm');
+                    Swal.fire({
+                        icon: 'warning', title: 'Allergie connue', text: errors.allergie[0],
+                        showCancelButton: true, confirmButtonText: 'Prescrire quand même', cancelButtonText: 'Modifier l\'ordonnance'
+                    }).then((r) => {
+                        if (r.isConfirmed) {
+                            form.find('input[name="confirmer_allergie"]').remove();
+                            form.append('<input type="hidden" name="confirmer_allergie" value="1">');
+                            form.trigger('submit');
+                        }
+                    });
+                    return;
+                }
                 if (errors) {
                     let msg = Object.values(errors).map(e => e.join(', ')).join("<br>");
                     Swal.fire({

@@ -53,6 +53,15 @@
                                 </select>
                             </div>
                             @endif
+                            @if($comptes->isNotEmpty())
+                            <div class="col-md-12">
+                                <label class="form-label">Compte qui paie la dépense</label>
+                                <select name="compte_caisse_id" class="form-select">
+                                    @foreach($comptes as $c)<option value="{{ $c->id }}" @selected(old('compte_caisse_id', $compteParDefaut) == $c->id)>{{ $c->libelle }} (en caisse : {{ number_format($c->solde(), 0, ',', ' ') }} F)</option>@endforeach
+                                </select>
+                                <div class="form-text">L'argent des médicaments sert à racheter des médicaments : ne payez une autre dépense sur ce compte qu'avec une décision de l'ASACO.</div>
+                            </div>
+                            @endif
                             <div class="col-md-6">
                                 <label class="form-label">Date <span class="text-danger">*</span></label>
                                 <input type="date" name="date_depense" class="form-control" value="{{ old('date_depense', date('Y-m-d')) }}" max="{{ date('Y-m-d') }}" required>

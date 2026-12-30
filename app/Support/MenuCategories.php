@@ -58,7 +58,7 @@ class MenuCategories
             'icone'  => 'fa-cogs',
             'routes' => [
                 'plateforme.*', 'admin.*', 'services.*', 'users.*', 'roles.*', 'etablissement.*',
-                'etablissements.*', 'guichets.*', 'modeles.*', 'audit.*', 'diagnostics.*', 'configuration*',
+                'etablissements.*', 'guichets.*', 'asaco.*', 'modeles.*', 'audit.*', 'diagnostics.*', 'configuration*',
             ],
         ],
     ];

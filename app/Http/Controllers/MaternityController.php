@@ -36,7 +36,12 @@ class MaternityController extends Controller
         abort_unless(Auth::user()->can('maternity.create'), 403, 'Accès non autorisé : vous n\'avez pas la permission de créer un suivi de grossesse.');
 
         $validated = $request->validate([
-            'patient_id' => 'required|existe:patients,id',
+            // Recette du 17/12/2026 : une grossesse pouvait être ouverte pour un homme
+            'patient_id' => ['bail', 'required', 'existe:patients,id', function ($attribut, $valeur, $echec) {
+                if (\App\Models\Patient::whereKey($valeur)->value('genre') !== 'F') {
+                    $echec('Un suivi de grossesse ne peut être ouvert que pour une patiente (genre féminin).');
+                }
+            }],
             'ddr'        => 'required|date|before_or_equal:today|after:-10 months',
             'gestite'    => 'nullable|integer|min:1|max:20',
             'parite'     => 'nullable|integer|min:0|lt:gestite',
@@ -84,19 +89,26 @@ class MaternityController extends Controller
 
     public function storeCpn(Request $request)
     {
-        abort_unless(Auth::user()->can('maternity.create'), 403, 'Accès non autorisé : vous n\'avez pas la permission de saisir une CPN.');
+        // Permission dédiée à la CPN (l'infirmier ou la matrone fait les CPN sans ouvrir de suivi)
+        abort_unless(Auth::user()->can('maternity.cpn'), 403, 'Accès non autorisé : vous n\'avez pas la permission de saisir une CPN.');
 
+        // Recette du 17/12/2026 : valeurs réalistes (numéro positif, pas de CPN future ni antérieure à la grossesse)
+        $grossesse = Grossesse::find($request->grossesse_id);
         $validated = $request->validate([
             'grossesse_id' => 'required|existe:grossesses,id',
-            'numero_cpn'   => 'required|integer',
-            'date_cpn'     => 'required|date',
-            'poids'        => 'nullable|numeric',
-            'tension'      => 'nullable|string',
-            'hauteur_uterine' => 'nullable|integer',
-            'bcf'          => 'nullable|string',
+            'numero_cpn'   => 'required|integer|min:1|max:12',
+            'date_cpn'     => array_filter(['required', 'date', 'before_or_equal:today', $grossesse?->ddr ? 'after_or_equal:' . Carbon::parse($grossesse->ddr)->toDateString() : null]),
+            'poids'        => 'nullable|numeric|between:25,200',
+            'tension'      => 'nullable|string|max:20',
+            'hauteur_uterine' => 'nullable|integer|between:5,45',
+            'bcf'          => 'nullable|string|max:20',
             'observations' => 'nullable|string',
             'traitement_recu' => 'nullable|string',
-            'prochain_rdv' => 'nullable|date',
+            'prochain_rdv' => 'nullable|date|after:date_cpn',
+        ], [
+            'date_cpn.after_or_equal' => 'La date de la CPN ne peut pas précéder la date des dernières règles.',
+            'poids.between'           => 'Le poids de la patiente doit être compris entre 25 et 200 kg.',
+            'hauteur_uterine.between' => 'La hauteur utérine doit être comprise entre 5 et 45 cm.',
         ]);
 
         $cpn = ConsultationPrenatale::create($validated);

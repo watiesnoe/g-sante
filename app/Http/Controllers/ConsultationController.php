@@ -230,9 +230,13 @@ class ConsultationController extends Controller
                 $join->on('unites.medicament_id', '=', 'medicaments.id')
                      ->where('unites.is_default', true);
             })
+            // Fiche du guide des médicaments (MSF), consultable pendant la prescription
+            ->leftJoin('fiches_medicaments', 'fiches_medicaments.id', '=', 'medicaments.fiche_medicament_id')
             ->select(
                 'medicaments.id',
                 'medicaments.nom',
+                'fiches_medicaments.uuid as fiche_uuid',
+                'fiches_medicaments.deconseille as fiche_deconseille',
                 DB::raw('COALESCE(unites.prix_vente, 0) as prix_vente'),
                 DB::raw('COALESCE(unites.facteur, 1) as stock')
             )
@@ -584,9 +588,13 @@ class ConsultationController extends Controller
                 $join->on('unites.medicament_id', '=', 'medicaments.id')
                      ->where('unites.is_default', true);
             })
+            // Fiche du guide des médicaments (MSF), consultable pendant la prescription
+            ->leftJoin('fiches_medicaments', 'fiches_medicaments.id', '=', 'medicaments.fiche_medicament_id')
             ->select(
                 'medicaments.id',
                 'medicaments.nom',
+                'fiches_medicaments.uuid as fiche_uuid',
+                'fiches_medicaments.deconseille as fiche_deconseille',
                 DB::raw('COALESCE(unites.prix_vente, 0) as prix_vente'),
                 DB::raw('COALESCE(unites.facteur, 1) as stock')
             )

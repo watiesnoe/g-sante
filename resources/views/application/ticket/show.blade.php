@@ -328,7 +328,7 @@
             background-color: rgba(var(--bs-primary-rgb), 0.1) !important;
         }
         .card-header h6 {
-            font-size: 1rem;
+            font-size: .875rem;
         }
         .badge {
             font-size: 0.9em;

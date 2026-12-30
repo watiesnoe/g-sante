@@ -143,7 +143,7 @@ class TicketController extends Controller
         $request->validate([
             'patient_id' => 'required|existe:patients,id',
             'service_medical_id' => 'required|existe:service_medicals,id',
-            'medecin_id' => 'required|existe:users,id',
+            'medecin_id' => ['bail', 'required', 'existe:users,id', \App\Validation\PeutConsulter::consultant()],
             'items' => 'required|array|min:1',
             'items.*.prestation_id' => 'required|existe:prestations,id',
             'items.*.prix_unitaire' => 'required|numeric',
@@ -315,7 +315,7 @@ class TicketController extends Controller
 
         $request->validate([
             'service_medical_id' => 'required|existe:service_medicals,id',
-            'medecin_id' => 'required|existe:users,id',
+            'medecin_id' => ['bail', 'required', 'existe:users,id', \App\Validation\PeutConsulter::consultant()],
             'items' => 'required|array|min:1',
             'items.*.prestation_id' => 'required|existe:prestations,id',
             'items.*.quantite' => 'required|integer|min:1',

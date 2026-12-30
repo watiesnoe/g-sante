@@ -92,6 +92,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/parametre/guichets', [\App\Http\Controllers\GuichetController::class, 'index'])->name('guichets.index');
     Route::post('/parametre/guichets', [\App\Http\Controllers\GuichetController::class, 'store'])->name('guichets.store');
     Route::post('/parametre/guichets/{guichet}/basculer', [\App\Http\Controllers\GuichetController::class, 'basculer'])->name('guichets.basculer');
+    Route::post('/parametre/guichets/{guichet}/comptes', [\App\Http\Controllers\GuichetController::class, 'comptesGuichet'])->name('guichets.comptes');
+    Route::post('/parametre/comptes', [\App\Http\Controllers\GuichetController::class, 'storeCompte'])->name('guichets.comptes.store');
+    Route::post('/parametre/comptes/{compte}/basculer', [\App\Http\Controllers\GuichetController::class, 'basculerCompte'])->name('guichets.comptes.basculer');
+    Route::post('/parametre/comptes/affectations', [\App\Http\Controllers\GuichetController::class, 'affectations'])->name('guichets.affectations');
+    Route::post('/parametre/comptes-bancaires', [\App\Http\Controllers\GuichetController::class, 'storeCompteBancaire'])->name('guichets.banques.store');
+    Route::post('/parametre/comptes-bancaires/{compteBancaire}/basculer', [\App\Http\Controllers\GuichetController::class, 'basculerCompteBancaire'])->name('guichets.banques.basculer');
     Route::get('/achats/demandes', [\App\Http\Controllers\DemandeAchatController::class, 'index'])->name('achats.index');
     Route::post('/achats/demandes', [\App\Http\Controllers\DemandeAchatController::class, 'store'])->name('achats.store');
     Route::post('/achats/demandes/{demande}/{action}', [\App\Http\Controllers\DemandeAchatController::class, 'action'])->name('achats.action')
@@ -205,16 +211,16 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::resource('/services', ServiceMedicalController::class);
     Route::resource('prestations', PrestationController::class);
-    Route::resource('lits', LitController::class);
+    Route::resource('lits', LitController::class)->except(['create']); // création depuis la liste (pas de page dédiée)
     Route::resource('salles', SalleController::class);
     Route::resource('examens', ExamenController::class)->except(['show']);
-    Route::resource('prescriptions', PrescriptionExamenController::class);
+    Route::resource('prescriptions', PrescriptionExamenController::class)->except(['create', 'show']); // prescription depuis la consultation
     Route::get('prescriptions/{consultation}/pdf', [PrescriptionExamenController::class, 'pdf'])->name('prescriptions.pdf');
-    Route::resource('reponses', ResultatExamenController::class);
+    Route::resource('reponses', ResultatExamenController::class)->except(['create', 'show']); // saisie par reponse.create
     Route::get('reponses/{id}/create', [ResultatExamenController::class, 'reponse'])->name('reponse.create');
     Route::get('reponses/{resultatExamen}/fichier', [ResultatExamenController::class, 'download'])->name('reponses.fichier');
     Route::post('unites/prix-forfaitaire', [UniteController::class, 'prixForfaitaire'])->name('unites.prix_forfaitaire');
-    Route::resource('unites', UniteController::class);
+    Route::resource('unites', UniteController::class)->except(['create']); // unités saisies avec le médicament
     Route::resource('familles', FamilleController::class)->except(['create']);
     Route::resource('maladies', MaladieController::class)->except(['create']);
     Route::delete('maladies-bulk', [MaladieController::class, 'destroyBulk'])->name('maladies.destroyBulk');
@@ -240,7 +246,6 @@ Route::middleware('auth')->group(function () {
     Route::get('consultations/{consultation}/suivis/create', [SuiviController::class, 'create'])
         ->name('consultations.suivi.create');
 
-    Route::get('/rendezvous/data', [RendezvousController::class, 'getData'])->name('rendezvous.data');
     Route::get('/rendezvous/realiser', [RendezvousController::class, 'realiser'])->name('rendezvous.realiser');
 
     // Emploi du temps des médecins
@@ -261,7 +266,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/rendezvous/{rendezvous}', [RendezvousController::class, 'destroy'])->name('rendezvous.destroy');
     Route::post('rendezvous/{rendezvous}/marquer-realise', [RendezvousController::class, 'marquerRealise'])
         ->name('rendezvous.marquerRealise');
-    Route::resource('ordonnances', OrdonnanceController::class);
+    // Une ordonnance n'est ni modifiée ni supprimée : une vente s'annule (annulerPaiement)
+    Route::resource('ordonnances', OrdonnanceController::class)->except(['edit', 'update', 'destroy']);
     Route::get('ordonnances/{ordonnance}/pdf', [OrdonnanceController::class, 'pdf'])->name('ordonnances.pdf');
     Route::get('ordonnances/{ordonnance}/paiement', [OrdonnanceController::class, 'paiementForm'])
         ->name('ordonnances.paiement');
@@ -300,6 +306,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/tickets/{ticket}/print', [TicketController::class, 'print'])->name('tickets.print');
 
     Route::get('/receptions/{reception}/pdf', [ReceptionController::class, 'pdf'])->name('receptions.pdf');
+    Route::post('/receptions/{reception}/signer', [ReceptionController::class, 'signer'])->name('receptions.signer');
     Route::resource('receptions', ReceptionController::class);
     Route::resource('inventaires', \App\Http\Controllers\InventaireController::class);
     Route::post('/inventaires/{inventaire}/valider', [\App\Http\Controllers\InventaireController::class, 'valider'])->name('inventaires.valider');
@@ -321,6 +328,22 @@ Route::middleware('auth')->group(function () {
     Route::post('/caisse/ouvrir', [\App\Http\Controllers\CaisseController::class, 'storeOpen'])->name('caisse.storeOpen');
     Route::get('/caisse/cloturer', [\App\Http\Controllers\CaisseController::class, 'close'])->name('caisse.close');
     Route::post('/caisse/cloturer', [\App\Http\Controllers\CaisseController::class, 'storeClose'])->name('caisse.storeClose');
+    Route::middleware('module_access:asaco')->group(function () {
+        Route::get('/asaco', [\App\Http\Controllers\AsacoController::class, 'index'])->name('asaco.index');
+        Route::post('/asaco', [\App\Http\Controllers\AsacoController::class, 'update'])->name('asaco.update');
+        Route::post('/asaco/membres', [\App\Http\Controllers\AsacoController::class, 'storeMembre'])->name('asaco.membres.store');
+        Route::post('/asaco/membres/{membre}', [\App\Http\Controllers\AsacoController::class, 'updateMembre'])->name('asaco.membres.update');
+        Route::post('/asaco/membres/{membre}/mandats', [\App\Http\Controllers\AsacoController::class, 'storeMandat'])->name('asaco.mandats.store');
+        Route::post('/asaco/membres/{membre}/compte', [\App\Http\Controllers\AsacoController::class, 'creerCompte'])->name('asaco.membres.compte');
+        Route::post('/asaco/mandats/{mandat}/clore', [\App\Http\Controllers\AsacoController::class, 'cloreMandat'])->name('asaco.mandats.clore');
+    });
+    Route::get('/caisse/depots', [\App\Http\Controllers\DepotBanqueController::class, 'index'])->name('depots.index');
+    Route::post('/caisse/depots', [\App\Http\Controllers\DepotBanqueController::class, 'store'])->name('depots.store')->middleware('caisse.ouverte');
+    Route::post('/caisse/depots/{depot}/confirmer', [\App\Http\Controllers\DepotBanqueController::class, 'confirmer'])->name('depots.confirmer');
+    Route::post('/caisse/depots/{depot}/annuler', [\App\Http\Controllers\DepotBanqueController::class, 'annuler'])->name('depots.annuler')->middleware('caisse.ouverte');
+    Route::get('/caisse/depots/{depot}/bordereau', [\App\Http\Controllers\DepotBanqueController::class, 'bordereau'])->name('depots.bordereau');
+    Route::get('/caisse/livre', [\App\Http\Controllers\LivreCaisseController::class, 'index'])->name('caisse.livre');
+    Route::post('/caisse/livre/{compte}/cloturer', [\App\Http\Controllers\LivreCaisseController::class, 'cloturer'])->name('caisse.livre.cloturer');
     Route::get('/caisse/consolidation', [\App\Http\Controllers\CaisseController::class, 'consolidation'])->name('caisse.consolidation');
     Route::post('/caisse/{session}/valider', [\App\Http\Controllers\CaisseController::class, 'valider'])->name('caisse.valider');
     Route::get('/caisse/mouvement/{mouvement}', [\App\Http\Controllers\CaisseController::class, 'showMouvement'])->name('caisse.mouvement.show');
@@ -331,7 +354,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/patients/{patient}/dossier', [PatientController::class, 'print'])->name('patients.medicales');
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
-    Route::get('/users/datatable', [UserController::class, 'datatable'])->name('users.datatable');
     Route::get('/users/data', [UserController::class, 'getData'])->name('users.data');
     Route::post('/users', [UserController::class, 'store'])->name('users.store');
     Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
@@ -359,7 +381,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/api/medicaments-list', [\App\Http\Controllers\InfectiologieController::class, 'getMedicaments'])->name('api.medicaments.list');
     });
 
-    Route::get('/api/clinical/interrogation', [\App\Http\Controllers\DiagnosticController::class, 'interrogate'])->name('clinical.interrogation');
     Route::get('/api/clinical/suggest-symptoms', [\App\Http\Controllers\DiagnosticController::class, 'suggestFollowUp'])->name('clinical.suggest_symptoms');
     Route::post('/suivi-traitements-store', [\App\Http\Controllers\SuiviTraitementController::class, 'store'])->name('suivi.store');
     Route::get('/consultation/{id}/suivis', [\App\Http\Controllers\SuiviTraitementController::class, 'getByConsultation'])->name('suivi.get');
@@ -375,7 +396,7 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
-    Route::resource('roles', RolePermissionController::class);
+    Route::resource('roles', RolePermissionController::class)->except(['show']);
     Route::put('roles/{role}/permissions', [RolePermissionController::class, 'updatePermissions'])
         ->name('roles.permissions.update');
     Route::get('permissions', [RolePermissionController::class, 'permissions'])

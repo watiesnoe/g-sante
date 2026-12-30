@@ -1,0 +1,43 @@
+/*
+ * Lisibilité : le thème Dashmix descend à 10-12 px pour les sous-menus, badges,
+ * textes « small » et infos des tableaux. Sur les écrans des centres de santé
+ * (souvent petits, en plein jour), aucun texte n'est sous 14 px. Chargé après Dashmix.
+ * Le texte courant est lui aussi à 14 px ; les titres gardent leur taille.
+ */
+
+/* Texte courant, champs et boutons : 14 px */
+:root, [data-bs-theme] { --bs-body-font-size: .875rem; }
+body, .form-control, .form-select, .input-group-text, .btn, .dropdown-menu,
+.select2-container .select2-selection, .swal2-html-container { font-size: .875rem; }
+
+/* Menu latéral : liens et sous-menus */
+.nav-main-link, .nav-main-submenu .nav-main-link, .nav-main-heading { font-size: .875rem; }
+.nav-main-link .nav-main-link-badge { font-size: .875rem; }
+
+/* Petits textes : jamais sous 14 px */
+.small, small { font-size: max(.875rem, .9em); }
+.fs-xs, .fs-sm { font-size: .875rem !important; }
+.form-text, .invalid-feedback, .valid-feedback { font-size: .875rem; }
+.badge { --bs-badge-font-size: max(.875rem, .75em); }
+
+/* Tableaux et DataTables */
+.table, .table-sm { font-size: max(.875rem, 1em); }
+.dataTables_info, .dataTables_length, .dataTables_filter, .dataTables_paginate,
+div.dt-container .dt-info, div.dt-container .dt-length, div.dt-container .dt-search, div.dt-container .dt-paging {
+    font-size: .875rem;
+}
+
+/* Formulaires, boutons compacts, menus */
+.btn-sm, .form-control-sm, .form-select-sm, .input-group-sm > .form-control,
+.input-group-sm > .input-group-text, .input-group-sm > .btn,
+.breadcrumb, .dropdown-item, .popover, .tooltip, .select2-container .select2-results__option {
+    font-size: .875rem;
+}
+
+/* Composants dont Bootstrap ou les plugins fixent la taille à 16 px ou plus */
+:root, [data-bs-theme] { --bs-pagination-font-size: .875rem; --bs-dropdown-font-size: .875rem; }
+.page-link, .lead, .fs-6, .nav-link, .list-group-item, .modal-body, .alert, .toast,
+.swal2-input, .swal2-textarea, .swal2-select, .swal2-validation-message,
+.select2-container .select2-search__field, .select2-container .select2-selection__rendered {
+    font-size: .875rem !important;
+}

@@ -10,6 +10,8 @@
     <!-- END Stylesheets -->
       <link rel="stylesheet" href="{{ asset('admin/js/plugins/select2/css/select2.min.css') }}">
       <link rel="stylesheet" href="{{ asset('admin/js/plugins/sweetalert2/sweetalert2.min.css') }}">
+      <!-- Tailles minimales de texte (après le thème) -->
+      <link rel="stylesheet" href="{{ asset('css/lisibilite.css') }}?v=4">
 
     <!-- Load and set color theme + dark mode preference (blocking script to prevent flashing) -->
     <script src="{{ asset('admin/js/setTheme.js') }}"></script>
@@ -18,7 +20,7 @@
       .select2-container--default .select2-selection--single {
           height: 38px;
           padding: 5px 12px;
-          font-size: 0.9375rem;
+          font-size: 0.875rem;
           border: 1px solid #dcdfe3;
           border-radius: 0.25rem;
           background-color: #fff;

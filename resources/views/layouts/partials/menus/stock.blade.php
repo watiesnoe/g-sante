@@ -26,9 +26,9 @@
         @can('stock.commandes')
         <li class="nav-main-item"><a class="nav-main-link" href="{{route('commandes.index')}}"><span class="nav-main-link-name">Commandes</span></a></li>
         @endcan
-        @can('stock.receptions')
+        @if($u->can('stock.receptions') || $u->can('stock.signer_reception'))
         <li class="nav-main-item"><a class="nav-main-link" href="{{route('receptions.index')}}"><span class="nav-main-link-name">Réceptions</span></a></li>
-        @endcan
+        @endif
         @can('stock.fournisseurs')
         <li class="nav-main-item"><a class="nav-main-link" href="{{route('fournisseurs.index')}}"><span class="nav-main-link-name">Fournisseurs</span></a></li>
         @endcan
@@ -38,7 +38,7 @@
         @can('stock.unites')
         <li class="nav-main-item"><a class="nav-main-link" href="{{route('unites.index')}}"><span class="nav-main-link-name">Unités</span></a></li>
         @endcan
-        @if($u->hasRole(['super_admin', 'admin']) || $u->can('stock.inventaire'))
+        @if($u->hasRole(['super_admin', 'admin']) || $u->can('stock.inventaire') || $u->can('stock.valider_inventaire'))
         <li class="nav-main-item"><a class="nav-main-link {{ request()->routeIs('inventaires.*') ? 'active' : '' }}" href="{{route('inventaires.index')}}"><span class="nav-main-link-name">📋 Inventaire</span></a></li>
         @endif
     </ul>

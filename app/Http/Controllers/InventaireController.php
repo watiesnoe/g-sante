@@ -9,7 +9,10 @@ use App\Models\Medicament;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Services\InventaireService;
 use Carbon\Carbon;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Validation\ValidationException;
 
 class InventaireController extends Controller
 {
@@ -27,12 +30,24 @@ class InventaireController extends Controller
         );
     }
 
+    /** Consultation : ceux qui comptent, et ceux qui valident les écarts (responsable, élus de l'ASACO). */
+    private function checkLecture(): void
+    {
+        $user = Auth::user();
+        abort_unless(
+            $user->hasRole(['super_admin', 'admin']) || $user->can('stock.inventaire') || $user->can('stock.valider_inventaire'),
+            403,
+            'Accès non autorisé.'
+        );
+    }
+
     /**
      * Liste de tous les inventaires (DataTable)
      */
     public function index(Request $request)
     {
-        $this->checkAccess();
+        $this->checkLecture();
+        $controle = app(InventaireService::class)->controle();
 
         if ($request->ajax()) {
             $inventaires = Inventaire::with('user')
@@ -51,12 +66,15 @@ class InventaireController extends Controller
                 ->addColumn('responsable', fn($i) => $i->user->name ?? '-')
                 ->addColumn('nb_medicaments', fn($i) => $i->lignes()->count())
                 ->addColumn('taux_conformite', fn($i) => $i->taux_conformite . ' %')
-                ->addColumn('actions', function ($i) {
+                ->addColumn('actions', function ($i) use ($controle) {
                     $html = '<div class="d-flex gap-1 justify-content-center">';
                     $html .= '<a href="' . route('inventaires.show', $i->uuid) . '" class="btn btn-sm btn-alt-secondary" title="Voir"><i class="fa fa-eye text-primary"></i></a>';
                     if ($i->statut === 'brouillon') {
                         $html .= '<a href="' . route('inventaires.edit', $i->uuid) . '" class="btn btn-sm btn-alt-secondary" title="Modifier"><i class="fa fa-pencil text-warning"></i></a>';
-                        $html .= '<button type="button" class="btn btn-sm btn-alt-secondary btn-valider" data-id="' . $i->uuid . '" title="Valider"><i class="fa fa-check-circle text-success"></i></button>';
+                        // Avec le contrôle, la validation (et la justification des écarts) se fait sur la fiche
+                        $html .= $controle
+                            ? '<a href="' . route('inventaires.show', $i->uuid) . '" class="btn btn-sm btn-alt-secondary" title="À valider par une deuxième personne"><i class="fa fa-user-check text-success"></i></a>'
+                            : '<button type="button" class="btn btn-sm btn-alt-secondary btn-valider" data-id="' . $i->uuid . '" title="Valider"><i class="fa fa-check-circle text-success"></i></button>';
                         $html .= '<button type="button" class="btn btn-sm btn-alt-secondary btn-delete" data-url="' . route('inventaires.destroy', $i->uuid) . '" title="Supprimer"><i class="fa fa-trash text-danger"></i></button>';
                     }
                     $html .= '</div>';
@@ -146,9 +164,14 @@ class InventaireController extends Controller
      */
     public function show(Inventaire $inventaire)
     {
-        $this->checkAccess();
+        $this->checkLecture();
 
-        $inventaire->load(['user', 'lignes.medicament.unite', 'lignes.medicament.famille']);
+        $inventaire->load(['user', 'validePar', 'lignes.medicament.unite', 'lignes.medicament.famille']);
+        $service = app(InventaireService::class);
+        $controle = $service->controle();
+        $peutValider = $service->peutValider(Auth::user(), $inventaire);
+        $valeurEcart = $inventaire->valeur_ecart
+            ?? round($inventaire->lignes->sum(fn ($l) => $service->valeurEcart($l)), 2);
 
         $stats = [
             'total'         => $inventaire->lignes->count(),
@@ -158,7 +181,7 @@ class InventaireController extends Controller
             'taux'          => $inventaire->taux_conformite,
         ];
 
-        return view('application.inventaire.show', compact('inventaire', 'stats'));
+        return view('application.inventaire.show', compact('inventaire', 'stats', 'controle', 'peutValider', 'valeurEcart'));
     }
 
     /**
@@ -168,6 +191,8 @@ class InventaireController extends Controller
     {
         $this->checkAccess();
         abort_if($inventaire->statut !== 'brouillon', 403, 'Cet inventaire ne peut plus être modifié.');
+        // Celui qui valide ne corrige pas le comptage d'un autre
+        abort_if(app(InventaireService::class)->controle() && Auth::id() !== $inventaire->user_id, 403, 'Seul celui qui a compté corrige le comptage ; vous pouvez seulement le valider.');
 
         $inventaire->load(['lignes.medicament.unite', 'lignes.medicament.famille']);
 
@@ -185,6 +210,8 @@ class InventaireController extends Controller
     {
         $this->checkAccess();
         abort_if($inventaire->statut !== 'brouillon', 403, 'Cet inventaire ne peut plus être modifié.');
+        // Celui qui valide ne corrige pas le comptage d'un autre
+        abort_if(app(InventaireService::class)->controle() && Auth::id() !== $inventaire->user_id, 403, 'Seul celui qui a compté corrige le comptage ; vous pouvez seulement le valider.');
 
         $request->validate([
             'date_inventaire' => 'required|date',
@@ -221,33 +248,26 @@ class InventaireController extends Controller
     /**
      * Valider un inventaire et appliquer les corrections de stock
      */
-    public function valider(Inventaire $inventaire)
+    public function valider(Request $request, Inventaire $inventaire)
     {
-        $this->checkAccess();
+        $this->checkLecture();
         abort_if($inventaire->statut !== 'brouillon', 403, 'Cet inventaire est déjà validé ou annulé.');
+        $request->validate(['justification' => 'nullable|string|max:2000']);
 
-        DB::beginTransaction();
         try {
-            // Appliquer les corrections par mouvements d'ajustement (RG-11)
-            $stock = app(\App\Services\StockService::class);
-            foreach ($inventaire->lignes as $ligne) {
-                $stock->ajuster($ligne->medicament, (int) $ligne->stock_reel, $ligne, 'Inventaire ' . $inventaire->reference);
-            }
-
-            $inventaire->update(['statut' => 'validé']);
-
-            DB::commit();
-            return response()->json([
-                'success' => true,
-                'message' => 'Inventaire validé. Les stocks ont été mis à jour.'
-            ]);
+            app(InventaireService::class)->valider($inventaire, Auth::user(), $request->input('justification'));
+        } catch (AuthorizationException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
+        } catch (ValidationException $e) {
+            return response()->json(['success' => false, 'message' => collect($e->errors())->flatten()->first()], 422);
         } catch (\Exception $e) {
-            DB::rollBack();
-            return response()->json([
-                'success' => false,
-                'message' => 'Erreur : ' . $e->getMessage()
-            ], 500);
+            return response()->json(['success' => false, 'message' => 'Erreur : ' . $e->getMessage()], 500);
         }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Inventaire validé. Les stocks ont été mis à jour.'
+        ]);
     }
 
     /**

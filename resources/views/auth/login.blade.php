@@ -60,15 +60,15 @@
         .accroche em { font-style: normal; color: var(--jaune); }
 
         .atouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 620px; margin: 0 0 34px; padding: 0; list-style: none; }
-        .atouts li { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 14px; font-weight: 600; font-size: .98rem; line-height: 1.3;
+        .atouts li { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 14px; font-weight: 600; font-size: .875rem; line-height: 1.3;
                      background: rgba(13, 46, 110, .72); border: 1px solid rgba(255, 255, 255, .18); box-shadow: 0 8px 20px rgba(0, 0, 0, .18); backdrop-filter: blur(3px); }
         .atouts i { font-size: 1.7rem; width: 36px; text-align: center; flex: none; }
 
         .publics { max-width: 620px; }
-        .publics .titre { display: flex; align-items: center; gap: 14px; font-weight: 600; font-size: 1rem; margin-bottom: 16px; }
+        .publics .titre { display: flex; align-items: center; gap: 14px; font-weight: 600; font-size: .875rem; margin-bottom: 16px; }
         .publics .titre::before, .publics .titre::after { content: ""; flex: 1; height: 1px; background: rgba(255, 255, 255, .6); }
         .publics ul { display: flex; justify-content: space-between; list-style: none; margin: 0; padding: 0; }
-        .publics li { flex: 1; text-align: center; font-weight: 700; font-size: 1.05rem; }
+        .publics li { flex: 1; text-align: center; font-weight: 700; font-size: .875rem; }
         .publics li + li { border-left: 1px solid rgba(255, 255, 255, .5); }
         .publics i { display: block; font-size: 2.3rem; margin-bottom: 8px; }
 
@@ -77,23 +77,23 @@
         .entete { text-align: center; }
         .entete img { width: 118px; height: 118px; object-fit: contain; }
         .entete .nom { margin: 6px 0 0; font-size: 1.9rem; font-weight: 800; color: var(--bleu-encre); letter-spacing: -.5px; }
-        .entete .sous-titre { display: flex; align-items: center; gap: 12px; color: var(--bleu-encre); font-size: 1.05rem; margin: 2px 0 18px; }
+        .entete .sous-titre { display: flex; align-items: center; gap: 12px; color: var(--bleu-encre); font-size: .875rem; margin: 2px 0 18px; }
         .entete .sous-titre::before, .entete .sous-titre::after { content: ""; flex: 1; height: 2px; background: var(--vert); border-radius: 2px; }
         .entete h2 { display: inline-flex; align-items: center; gap: 12px; margin: 0; font-size: 2rem; font-weight: 800; color: var(--bleu-encre); }
         .entete h2 i { color: var(--bleu); font-size: 1.7rem; }
-        .entete .invite { color: var(--bleu-encre); margin: 6px 0 22px; font-size: 1rem; }
+        .entete .invite { color: var(--bleu-encre); margin: 6px 0 22px; font-size: .875rem; }
 
         .champ { margin-bottom: 16px; }
         .saisie { display: flex; align-items: stretch; border: 1.5px solid var(--bord); border-radius: 12px; background: var(--fond-champ); transition: border-color .15s, box-shadow .15s, background .15s; }
         .saisie:focus-within { border-color: var(--bleu); background: #fff; box-shadow: 0 0 0 4px rgba(21, 101, 216, .12); }
         .saisie.invalide { border-color: #dc2626; }
         .saisie .icone { display: flex; align-items: center; padding: 0 12px 0 18px; color: var(--bleu-encre); font-size: 1.15rem; }
-        .saisie input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 15px 8px; font-size: 1rem; color: var(--texte); outline: none; }
+        .saisie input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 15px 8px; font-size: .875rem; color: var(--texte); outline: none; }
         .saisie input::placeholder { color: #6b7787; }
         .saisie .voir { border: 0; background: transparent; color: #5b6676; padding: 0 16px; cursor: pointer; font-size: 1.1rem; }
         .saisie .voir:focus-visible { outline: 2px solid var(--bleu); border-radius: 8px; }
 
-        .options { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin: 2px 0 20px; font-size: .95rem; }
+        .options { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin: 2px 0 20px; font-size: .875rem; }
         .options .form-check-input { width: 1.2em; height: 1.2em; margin-top: .15em; }
         .options .form-check-input:checked { background-color: var(--bleu); border-color: var(--bleu); }
         .options .form-check-label { color: var(--texte); }
@@ -106,26 +106,26 @@
         .bouton:focus-visible { outline: 3px solid var(--bleu-encre); outline-offset: 2px; }
         .bouton:disabled { opacity: .75; transform: none; cursor: wait; }
 
-        .rassurance { display: flex; align-items: center; gap: 12px; margin: 22px 0 14px; color: var(--vert); font-weight: 600; font-size: .95rem; }
+        .rassurance { display: flex; align-items: center; gap: 12px; margin: 22px 0 14px; color: var(--vert); font-weight: 600; font-size: .875rem; }
         .rassurance::before, .rassurance::after { content: ""; flex: 1; height: 1px; background: var(--bord); }
         .rassurance i { font-size: 1.15rem; }
 
-        .message { display: flex; gap: 12px; border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; font-size: .94rem; line-height: 1.45; text-align: left; }
+        .message { display: flex; gap: 12px; border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; font-size: .875rem; line-height: 1.45; text-align: left; }
         .message i { margin-top: 3px; }
         .message.erreur { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
         .message.attention { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
         .message.info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
         .message strong { display: block; margin-bottom: 2px; }
 
-        .patient { text-align: center; margin: 0 0 12px; font-size: .95rem; }
+        .patient { text-align: center; margin: 0 0 12px; font-size: .875rem; }
         .patient a { color: var(--bleu); font-weight: 600; text-decoration: none; }
-        .pied { text-align: center; color: var(--texte); font-size: .88rem; margin: 0; }
+        .pied { text-align: center; color: var(--texte); font-size: .875rem; margin: 0; }
         .pied strong { color: var(--bleu); }
 
         /* ── Écrans moyens et petits : la carte seule, en tête un bandeau réduit ── */
         @media (max-width: 1100px) {
             .cadre { grid-template-columns: minmax(0, 1fr) minmax(340px, 420px); }
-            .atouts li { font-size: .9rem; padding: 14px; }
+            .atouts li { font-size: .875rem; padding: 14px; }
             .bandeau .drapeau { display: none; }
         }
         @media (max-width: 900px) {
@@ -146,6 +146,7 @@
         }
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/lisibilite.css') }}?v=4"><!-- texte à 14 px, comme le reste de l'application -->
 </head>
 
 <body>
@@ -187,6 +188,7 @@
                     <ul>
                         <li><i class="fa fa-house-medical" aria-hidden="true"></i>Cabinet</li>
                         <li><i class="fa fa-clinic-medical" aria-hidden="true"></i>Clinique</li>
+                        <li><i class="fa fa-people-roof" aria-hidden="true"></i>CSCom</li>
                         <li><i class="fa fa-hospital" aria-hidden="true"></i>CSRéf</li>
                         <li><i class="fa fa-hospital-user" aria-hidden="true"></i>Hôpital</li>
                     </ul>

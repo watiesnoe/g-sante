@@ -1,3 +1,12 @@
+@if(auth()->user()->hasModuleAccess('asaco') && auth()->user()->can('asaco.view'))
+    <li class="nav-main-item">
+        <a class="nav-main-link {{ request()->routeIs('asaco.*') ? 'active' : '' }}" href="{{ route('asaco.index') }}">
+            <i class="nav-main-link-icon fa fa-people-group"></i>
+            <span class="nav-main-link-name">ASACO</span>
+        </a>
+    </li>
+@endif
+
 @if(auth()->user()->hasModuleAccess('parametre'))
     <li class="nav-main-item">
         <a class="nav-main-link {{ request()->routeIs('services.*') ? 'active' : '' }}" href="{{ route('services.index') }}">

@@ -117,6 +117,8 @@ class PermissionRoleSeeder extends Seeder
             'stock.familles'                     => 'Gérer les familles de médicaments',
             'stock.unites'                       => 'Gérer les unités de mesure',
             'stock.inventaire'                   => 'Réaliser et valider les inventaires',
+            'stock.signer_reception'             => 'Signer une réception de médicaments (commission de réception)',
+            'stock.valider_inventaire'           => 'Valider l\'écart d\'un inventaire compté par un autre',
             'achats.demander'                    => 'Préparer une proposition de commande (pharmacie)',
             'achats.approuver'                   => 'Approuver ou rejeter une proposition de commande',
             'stock.requisition'                  => 'Demander des produits à la pharmacie (réquisition d\'un service)',
@@ -168,6 +170,10 @@ class PermissionRoleSeeder extends Seeder
             'depenses.create'                    => 'Saisir une dépense',
             'depenses.valider'                   => 'Valider ou rejeter une dépense',
             'depenses.payer'                     => 'Payer une dépense validée (sortie de caisse)',
+            // ── ASACO (module CSCOM) ─────────────────────────────────
+            'asaco.view'                         => 'Consulter l\'ASACO, ses organes et ses mandats',
+            'asaco.gerer'                        => 'Gérer l\'ASACO : membres, mandats et comptes des élus',
+            'caisse.livre'                       => 'Consulter le livre de caisse et les dépôts en banque',
 
             // ── Assurances / Sécurité sociale ─────────────────────────
             'assurances.view'                    => 'Voir les assurances',
@@ -237,6 +243,7 @@ class PermissionRoleSeeder extends Seeder
         );
         $admin->syncPermissions([
             'referentiel.view', 'syntheses.view',
+            'asaco.view', 'asaco.gerer', 'caisse.livre',
             'accueil.view', 'accueil.create', 'accueil.orienter', 'depenses.view', 'depenses.create', 'depenses.valider', 'depenses.payer', 'patients.fusionner', 'examens.valider', 'achats.demander', 'achats.approuver', 'stock.requisition', 'stock.servir', 'stock.besoins', 'rendezvous.en_ligne', 'rh.gardes.view', 'rh.gardes.gerer', 'urgences.view', 'urgences.gerer', 'maternity.accouchement', 'references.view', 'references.gerer', 'gratuites.gerer', 'budget.view', 'budget.gerer', 'rapports.mensuel', 'rapports.valider', 'bloc.view', 'bloc.programmer', 'maintenance.view', 'maintenance.gerer', 'rapports.view', 'tiers_payants.conventions', 'tiers_payants.bordereaux',
             'dashboard.view',
             'patients.view', 'patients.create', 'patients.edit', 'patients.search', 'patients.dossier',
@@ -249,7 +256,7 @@ class PermissionRoleSeeder extends Seeder
             'maternity.view',
             'infectiologie.view',
             'stock.view', 'stock.medicaments', 'stock.fournisseurs', 'stock.commandes', 'stock.receptions',
-            'stock.unites', 'stock.inventaire',
+            'stock.unites', 'stock.inventaire', 'stock.signer_reception', 'stock.valider_inventaire',
             'paiements.view', 'paiements.create', 'caisse.view',
             'assurances.view', 'assurances.create', 'assurances.edit',
             'fournisseurs.view', 'fournisseurs.create', 'fournisseurs.edit',
@@ -287,7 +294,8 @@ class PermissionRoleSeeder extends Seeder
             'infectiologie.view', 'infectiologie.pathologies', 'infectiologie.pathogenes',
             'infectiologie.protocoles', 'infectiologie.antibiotiques',
             'infectiologie.aide_prescription', 'infectiologie.suivi',
-            'stock.view', 'stock.medicaments',
+            // Le médecin prescrit : il voit le stock mais ne crée pas de fiche médicament
+            'stock.view',
         ]);
         $this->command->info('✅ medecin → permissions configurées');
 
@@ -341,6 +349,8 @@ class PermissionRoleSeeder extends Seeder
             'referentiel.view', 'referentiel.valider', 'syntheses.view', 'syntheses.rediger',
             'achats.demander', 'stock.servir', 'stock.besoins',
             'dashboard.view',
+            // Liste limitée aux patients qui ont une ordonnance en cours ; gardes, pas l'emploi du temps des médecins
+            'patients.view', 'rh.gardes.view',
             'stock.view', 'stock.medicaments', 'stock.fournisseurs',
             'stock.commandes', 'stock.receptions', 'stock.unites', 'stock.inventaire',
             'fournisseurs.view', 'fournisseurs.create', 'fournisseurs.edit',
@@ -357,7 +367,8 @@ class PermissionRoleSeeder extends Seeder
         );
         $laborantin->syncPermissions([
             'dashboard.view',
-            'patients.view', 'patients.search',
+            // Liste limitée aux patients qui ont un examen en cours ; gardes, pas l'emploi du temps des médecins
+            'patients.view', 'patients.search', 'rh.gardes.view',
             'examens.view', 'examens.edit', 'examens.results', 'examens.valider',
         ]);
         $this->command->info('✅ laborantin → permissions configurées');
@@ -424,6 +435,9 @@ class PermissionRoleSeeder extends Seeder
             'rendezvous.view',
         ]);
         $this->command->info('✅ visiteur → permissions configurées');
+
+        self::rolesAsaco();
+        $this->command->info('✅ president_asaco, tresorier_asaco → permissions configurées');
 
         // ============================================================
         // 3. UTILISATEURS DE TEST
@@ -542,5 +556,33 @@ class PermissionRoleSeeder extends Seeder
         $this->command->line('  transferts | maternity | infectiologie | stock');
         $this->command->line('  paiements | caisse | parametres | users | roles');
         $this->command->line('==========================================');
+    }
+
+    /**
+     * Élus de l'ASACO (module CSCOM) : ils gèrent l'argent mais ne voient jamais les
+     * dossiers médicaux. Le rôle est donné et retiré avec le mandat (AsacoService).
+     * Appelée aussi par la migration de l'ASACO, pour les bases déjà installées.
+     */
+    public static function rolesAsaco(): void
+    {
+        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        // Base neuve (migrations avant le seeder) : les permissions n'existent pas encore, le seeder s'en chargera
+        if (! Permission::where('name', 'dashboard.view')->exists()) {
+            return;
+        }
+
+        $president = ['dashboard.view', 'asaco.view', 'caisse.livre', 'depenses.view', 'depenses.valider', 'budget.view',
+            // Commission de réception et contrôle des écarts d'inventaire du dépôt
+            'stock.signer_reception', 'stock.valider_inventaire'];
+        // Reçoit les recettes (valide les clôtures de caisse), dépose en banque, clôture le mois
+        $tresorier = [...$president, 'caisse.view', 'caisse.valider_cloture', 'caisse.annuler'];
+
+        // Une migration plus ancienne peut appeler ceci avant que les permissions récentes n'existent
+        $existantes = Permission::whereIn('name', [...$president, ...$tresorier])->pluck('name')->all();
+
+        Role::firstOrCreate(['name' => 'president_asaco', 'guard_name' => 'web'], ['libelle' => 'Président de l\'ASACO'])
+            ->syncPermissions(array_values(array_intersect($president, $existantes)));
+        Role::firstOrCreate(['name' => 'tresorier_asaco', 'guard_name' => 'web'], ['libelle' => 'Trésorier de l\'ASACO'])
+            ->syncPermissions(array_values(array_intersect($tresorier, $existantes)));
     }
 }

@@ -30,7 +30,7 @@ it('calcule exactement les parts patient et organisme sur consultation, analyse 
     $stock->entree($med, 10, 'LOT-TOT', now()->addMonths(2), null);
 
     $this->postJson(route('tickets.store'), [
-        'patient_id' => $this->patient->id, 'service_medical_id' => $consultation->service_medical_id, 'medecin_id' => $this->agent->id,
+        'patient_id' => $this->patient->id, 'service_medical_id' => $consultation->service_medical_id, 'medecin_id' => Fabrique::utilisateur(['consultations.create'])->id,
         'assurance_id' => $this->assurance->id,
         'items' => [
             ['prestation_id' => $consultation->id, 'prix_unitaire' => 0, 'quantite' => 1, 'remise' => 0, 'sous_total' => 0, 'service' => 'MG'],
@@ -75,7 +75,7 @@ it('plafonne la prise en charge par facture et refuse une prise en charge expirÃ
     Convention::create(['assurance_id' => $this->assurance->id, 'taux' => 80, 'plafond_par_facture' => 2000, 'couverture_actes' => 'toutes', 'date_effet' => today()]);
     $acte = Fabrique::prestation(5000);
     $donnees = [
-        'patient_id' => $this->patient->id, 'service_medical_id' => $acte->service_medical_id, 'medecin_id' => $this->agent->id, 'assurance_id' => $this->assurance->id,
+        'patient_id' => $this->patient->id, 'service_medical_id' => $acte->service_medical_id, 'medecin_id' => Fabrique::utilisateur(['consultations.create'])->id, 'assurance_id' => $this->assurance->id,
         'items' => [['prestation_id' => $acte->id, 'prix_unitaire' => 0, 'quantite' => 1, 'remise' => 0, 'sous_total' => 0, 'service' => 'MG']],
     ];
 

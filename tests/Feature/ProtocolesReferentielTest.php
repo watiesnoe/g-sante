@@ -64,3 +64,21 @@ it('affiche le protocole avec la fiche du guide et la disponibilité en stock', 
     $this->get(route('infectiologie.protocoles.show', $this->protocole))->assertOk()
         ->assertSee('Amoxicilline 500mg')->assertSee(route('referentiel.show', $this->amox))->assertSee('Absent du stock');
 });
+
+it('donne en consultation le lien vers la fiche du guide de chaque médicament du stock', function () {
+    $relie = Fabrique::medicament('Amoxicilline 500 mg gélule');
+    $relie->forceFill(['fiche_medicament_id' => $this->amox->id])->save();
+    Fabrique::medicament('Produit sans fiche');
+
+    $this->actingAs(Fabrique::utilisateur(['consultations.create', 'referentiel.view']));
+    $page = $this->get('/consultations/create')->assertOk();
+
+    $liste = collect($page->viewData('medicaments'))->keyBy('nom');
+    expect($liste['Amoxicilline 500 mg gélule']->fiche_uuid)->toBe($this->amox->uuid)
+        ->and($liste['Produit sans fiche']->fiche_uuid)->toBeNull();
+    $page->assertSee('const peutVoirFiche = true', false);
+
+    // Sans le droit de consulter le guide, pas de lien
+    $this->actingAs(Fabrique::utilisateur(['consultations.create']));
+    $this->get('/consultations/create')->assertOk()->assertSee('const peutVoirFiche = false', false);
+});

@@ -11,7 +11,7 @@
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
             color: #333333;
             line-height: 1.5;
-            font-size: 10pt;
+            font-size: 14px;
         }
         
         /* Cover Page */
@@ -99,7 +99,7 @@
             margin-bottom: 5px;
         }
         .stats-label {
-            font-size: 8pt;
+            font-size: 14px;
             color: #64748b;
             text-transform: uppercase;
             font-weight: bold;
@@ -116,13 +116,13 @@
             color: #1e293b;
             text-align: left;
             padding: 10px;
-            font-size: 9pt;
+            font-size: 14px;
             font-weight: bold;
             border-bottom: 2px solid #cbd5e1;
         }
         .data-table td {
             padding: 10px;
-            font-size: 9pt;
+            font-size: 14px;
             border-bottom: 1px solid #e2e8f0;
             vertical-align: middle;
         }
@@ -131,7 +131,7 @@
         .badge {
             display: inline-block;
             padding: 3px 8px;
-            font-size: 8pt;
+            font-size: 14px;
             font-weight: bold;
             border-radius: 12px;
             text-align: center;
@@ -176,7 +176,7 @@
             clear: both;
         }
         .migration-meta {
-            font-size: 8pt;
+            font-size: 14px;
             color: #64748b;
             margin-top: 5px;
         }
@@ -187,7 +187,7 @@
             border-collapse: collapse;
         }
         .column-list th {
-            font-size: 8pt;
+            font-size: 14px;
             background-color: #f8fafc;
             color: #475569;
             padding: 5px;
@@ -195,7 +195,7 @@
             border-bottom: 1px solid #e2e8f0;
         }
         .column-list td {
-            font-size: 8pt;
+            font-size: 14px;
             padding: 5px;
             border-bottom: 1px solid #f1f5f9;
         }
@@ -211,11 +211,12 @@
         
         .footer-note {
             text-align: center;
-            font-size: 8pt;
+            font-size: 14px;
             color: #94a3b8;
             margin-top: 30px;
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/lisibilite.css') }}?v=4"><!-- texte à 14 px, comme le reste de l'application -->
 </head>
 <body>
 
@@ -235,9 +236,9 @@
             <strong>Nombre total de fichiers :</strong> {{ $stats['total'] }} migrations<br>
             <strong>Statut global :</strong> 
             @if($stats['pending'] == 0)
-                <span class="badge badge-success" style="padding: 5px 10px; font-size: 9pt;">Base de données à jour</span>
+                <span class="badge badge-success" style="padding: 5px 10px; font-size: 14px;">Base de données à jour</span>
             @else
-                <span class="badge badge-warning" style="padding: 5px 10px; font-size: 9pt;">{{ $stats['pending'] }} en attente</span>
+                <span class="badge badge-warning" style="padding: 5px 10px; font-size: 14px;">{{ $stats['pending'] }} en attente</span>
             @endif
         </div>
     </div>
@@ -287,7 +288,7 @@
                 @foreach(array_slice($migrations, 0, 15) as $m)
                 <tr>
                     <td>{{ substr($m['file'], 0, 10) }}</td>
-                    <td><strong>{{ $m['name'] }}</strong><br><span style="font-size: 7.5pt; color:#64748b;">{{ $m['file'] }}</span></td>
+                    <td><strong>{{ $m['name'] }}</strong><br><span style="font-size: 14px; color:#64748b;">{{ $m['file'] }}</span></td>
                     <td>{{ $m['batch'] ?? '-' }}</td>
                     <td>
                         @if($m['status'] == 'Exécutée')
@@ -302,7 +303,7 @@
         </table>
         
         @if(count($migrations) > 15)
-            <p class="text-muted" style="font-size: 8.5pt; text-align: center; font-style: italic;">
+            <p class="text-muted" style="font-size: 14px; text-align: center; font-style: italic;">
                 Affichage des 15 premières migrations. Voir les pages suivantes pour le catalogue technique complet des {{ count($migrations) }} migrations.
             </p>
         @endif
@@ -329,7 +330,7 @@
                     </div>
                 </div>
 
-                <div style="font-size: 9pt; margin-bottom: 8px;">
+                <div style="font-size: 14px; margin-bottom: 8px;">
                     @if(!empty($m['created_tables']))
                         <strong>Tables créées :</strong> 
                         @foreach($m['created_tables'] as $t)
@@ -372,7 +373,7 @@
                         </tbody>
                     </table>
                 @else
-                    <p class="text-muted" style="font-size: 8pt; font-style: italic; margin-top: 5px;">
+                    <p class="text-muted" style="font-size: 14px; font-style: italic; margin-top: 5px;">
                         Aucune déclaration de colonne directe (migration d'index, suppression de table ou d'autres opérations structurelles).
                     </p>
                 @endif
@@ -387,7 +388,7 @@
         
         <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px; margin-top: 30px;">
             <h3 style="margin-top: 0; color: #1e293b;">Note de synchronisation</h3>
-            <p style="font-size: 9pt; margin-bottom: 0;">Ce document fait foi de l'état structurel de la base de données au {{ date('d/m/Y') }}. Toutes les tables mentionnées sont indispensables au bon fonctionnement des modules de Consultation, Pharmacie, Caisse, Hospitalisation et Infectiologie.</p>
+            <p style="font-size: 14px; margin-bottom: 0;">Ce document fait foi de l'état structurel de la base de données au {{ date('d/m/Y') }}. Toutes les tables mentionnées sont indispensables au bon fonctionnement des modules de Consultation, Pharmacie, Caisse, Hospitalisation et Infectiologie.</p>
         </div>
         
         <div class="footer-note">

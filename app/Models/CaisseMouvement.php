@@ -30,6 +30,7 @@ class CaisseMouvement extends Model
 
     protected $fillable = [
         'caisse_session_id',
+        'compte_caisse_id',
         'user_id',
         'type',
         'montant',
@@ -71,5 +72,11 @@ class CaisseMouvement extends Model
     public function reference()
     {
         return $this->morphTo();
+    }
+
+    /** Compte de caisse auquel le mouvement est imputé (null si l'établissement n'a pas de comptes). */
+    public function compte()
+    {
+        return $this->belongsTo(CompteCaisse::class, 'compte_caisse_id');
     }
 }

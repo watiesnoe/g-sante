@@ -13,7 +13,7 @@ class Depense extends Model
     use AppartientEtablissement, Audite, HasUuid;
 
     protected $fillable = [
-        'etablissement_id', 'numero', 'categorie_depense_id', 'ligne_budgetaire_id', 'service_medical_id', 'objet', 'beneficiaire',
+        'etablissement_id', 'numero', 'categorie_depense_id', 'ligne_budgetaire_id', 'compte_caisse_id', 'service_medical_id', 'objet', 'beneficiaire',
         'montant', 'date_depense', 'piece_justificative', 'statut', 'created_by', 'validee_par', 'validee_at',
         'motif_rejet', 'payee_par', 'payee_at', 'mode_paiement',
     ];
@@ -62,6 +62,23 @@ class Depense extends Model
     public function validateur()
     {
         return $this->belongsTo(User::class, 'validee_par');
+    }
+
+    /** Compte de caisse qui paie la dépense (null : celui affecté aux dépenses, ou caisse unique). */
+    public function compte()
+    {
+        return $this->belongsTo(CompteCaisse::class, 'compte_caisse_id');
+    }
+
+    public function validations()
+    {
+        return $this->hasMany(ValidationDepense::class)->orderBy('id');
+    }
+
+    /** Fonctions qui ont déjà donné leur accord. */
+    public function accords(): array
+    {
+        return $this->validations->where('decision', 'accord')->pluck('fonction')->all();
     }
 
     public function payeur()

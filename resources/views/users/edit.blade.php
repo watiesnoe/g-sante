@@ -209,7 +209,7 @@
                                                             </div>
                                                             @if ($activeCount > 0)
                                                                 <span class="badge bg-success rounded-pill"
-                                                                    style="font-size:0.7rem;">{{ $activeCount }}
+                                                                    style="font-size:.875rem;">{{ $activeCount }}
                                                                     actif(s)</span>
                                                             @endif
                                                         </div>
@@ -232,14 +232,14 @@
                                                                 @if ($isViaRole && !$isDirectChecked)
                                                                     {{-- Permission héritée du rôle : non modifiable, juste informative --}}
                                                                     <div class="d-flex align-items-center mb-1 px-1 py-1 rounded bg-secondary bg-opacity-10"
-                                                                        style="font-size:0.82rem;">
+                                                                        style="font-size:.875rem;">
                                                                         <i class="fa fa-check-circle text-secondary me-2"
-                                                                            style="font-size:0.9rem;"></i>
+                                                                            style="font-size:.875rem;"></i>
                                                                         <span
                                                                             class="text-secondary">{{ $actionLabel }}</span>
                                                                         <span
                                                                             class="ms-auto badge bg-secondary bg-opacity-25 text-secondary"
-                                                                            style="font-size:0.65rem;">Via rôle</span>
+                                                                            style="font-size:.875rem;">Via rôle</span>
                                                                     </div>
                                                                 @else
                                                                     {{-- Permission directe : cochable --}}
@@ -252,13 +252,13 @@
                                                                             {{ $isDirectChecked ? 'checked' : '' }}>
                                                                         <label
                                                                             class="form-check-label d-flex align-items-center gap-1"
-                                                                            style="font-size: 0.85rem;"
+                                                                            style="font-size: .875rem;"
                                                                             for="edit_perm_{{ $permission->id }}">
                                                                             {{ $actionLabel }}
                                                                             @if ($isDirectChecked)
                                                                                 <span
                                                                                     class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle"
-                                                                                    style="font-size:0.65rem;">Direct</span>
+                                                                                    style="font-size:.875rem;">Direct</span>
                                                                             @endif
                                                                         </label>
                                                                     </div>

@@ -134,7 +134,7 @@
                                                                 <input class="form-check-input" type="checkbox" name="permissions[]" value="{{ $permission->name }}" 
                                                                     id="create_perm_{{ $permission->id }}"
                                                                     {{ is_array(old('permissions')) && in_array($permission->name, old('permissions')) ? 'checked' : '' }}>
-                                                                <label class="form-check-label" style="font-size: 0.85rem;" for="create_perm_{{ $permission->id }}">
+                                                                <label class="form-check-label" style="font-size: .875rem;" for="create_perm_{{ $permission->id }}">
                                                                     {{ explode('.', $permission->name)[1] ?? $permission->name }}
                                                                 </label>
                                                             </div>
